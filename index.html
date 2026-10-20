@@ -13,7 +13,7 @@
   <script defer src="supabase-config.js"></script>
   <script defer src="cloud.js?v=mini-vinyl-v1"></script>
   <script defer src="app.js?v=music-20261020-r2"></script>
-  <script defer src="music.js?v=mini-vinyl-v1"></script>
+  <script defer src="music.js?v=volume-mode-20261020"></script>
 </head>
 <body>
   <div class="top-ribbon" aria-hidden="true">♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU</div>
@@ -204,7 +204,7 @@
     <div class="mini-player-controls">
       <button id="musicMiniPlay" type="button" class="mini-player-play" aria-label="Play music" title="Play or pause">▶</button>
       <div class="mini-player-volume">
-        <label for="musicVolume">Soft volume <span id="musicVolumeValue">45%</span></label>
+        <label for="musicVolume"><span id="musicVolumeLabel">Soft volume</span> <span id="musicVolumeValue">45%</span></label>
         <input id="musicVolume" type="range" min="0" max="100" step="1" value="45" aria-describedby="musicVolumeHint">
       </div>
       <span class="mini-player-heart" aria-hidden="true">♡</span>
