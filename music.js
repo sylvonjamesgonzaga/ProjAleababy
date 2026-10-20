@@ -12,6 +12,10 @@
   const dockTitle=el('musicDockTitle'), dockArtist=el('musicDockArtist');
   const playButton=el('musicMiniPlay'), slider=el('musicVolume');
   const volumeValue=el('musicVolumeValue'), volumeHint=el('musicVolumeHint');
+  const volumeLabel=el('musicVolumeLabel');
+  // iOS browsers reserve volume for the physical device buttons, even for local <audio>.
+  const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   const spotifyLink=el('musicSpotifyOpen'), dockToggle=el('musicDockToggle');
   const audio=el('musicLocalAudio'), filePicker=el('musicLocalFile');
   const help=el('musicPlayerHelp');
@@ -48,11 +52,16 @@
   }
   function syncMode(){
     const spotify=activeType==='spotify',local=activeType==='local';
-    slider.disabled=!local;
-    volumeValue.textContent=local?slider.value+'%':'—';
+    const adjustable=local&&!iOS;
+    slider.disabled=!adjustable;
+    slider.hidden=!adjustable;
+    volumeLabel.textContent=spotify?'Spotify volume':iOS&&local?'iPhone/iPad volume':'Soft volume';
+    volumeValue.textContent=adjustable?slider.value+'%':'On device';
     volumeHint.textContent=spotify
-      ?'Spotify controls its own volume. Adjust it in Spotify or with your device volume buttons.'
-      : 'Soft volume for music played from this device.';
+      ?'Spotify Embed does not allow websites to change its volume. Use your phone/computer volume or open Spotify.'
+      : iOS&&local
+        ?'iPhone/iPad controls audio loudness with the physical volume buttons.'
+        : 'Adjust this slider to change the local audio volume; the music file stays on this device.';
     spotifyLink.hidden=!spotify;
     help.hidden=!spotify;
     const host=el('spotifyEmbedMount');
@@ -208,7 +217,7 @@
     dockTitle.textContent=file.name.replace(/\.[^.]+$/,'').slice(0,70)||'Our local song';
     dockArtist.textContent='Music from this device';
     audio.src=localUrl;
-    audio.volume=Number(slider.value)/100;
+    if(!iOS) audio.volume=Number(slider.value)/100;
     revealDock();syncMode();setPlaying(false);
     help.textContent='';
     libraryStatus.textContent='Local audio stays on this device. Nothing was uploaded.';
@@ -220,7 +229,7 @@
   audio.addEventListener('ended',()=>{if(activeType==='local')setPlaying(false);});
   audio.addEventListener('error',()=>{if(activeType==='local')setStatus('This audio format is not playable in your browser.');});
   slider.addEventListener('input',()=>{
-    if(activeType==='local'){
+    if(activeType==='local'&&!iOS){
       audio.volume=Number(slider.value)/100;
       volumeValue.textContent=slider.value+'%';
     }
