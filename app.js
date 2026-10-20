@@ -489,19 +489,37 @@ async function renderMemories() {
 function canvasToBlob(canvas, type = 'image/jpeg', quality = .84) {
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Cannot create image blob')), type, quality));
 }
-async function compressedImageFile(file) {
-  const url = URL.createObjectURL(file);
+/* Compress uploads, but keep original-resolution photobooth downloads unchanged.
+   WebP falls back to JPEG on browsers without WebP canvas encoding. */
+async function optimizePhotoForCloud(fileOrCanvas) {
+  let image, objectUrl=null;
   try {
-    const img = await imageFromDataUrl(url);
-    const max = 1600;
-    const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-    const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return await canvasToBlob(canvas);
-  } finally { URL.revokeObjectURL(url); }
+    if (fileOrCanvas instanceof HTMLCanvasElement) image=fileOrCanvas;
+    else {
+      objectUrl=URL.createObjectURL(fileOrCanvas);
+      image=await imageFromDataUrl(objectUrl);
+    }
+    const width=image.naturalWidth||image.width;
+    const height=image.naturalHeight||image.height;
+    if(!width||!height)throw new Error('The selected image could not be decoded.');
+    let maxEdge=1440;
+    for(let attempt=0;attempt<6;attempt++) {
+      const factor=Math.min(1,maxEdge/Math.max(width,height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(width*factor));
+      canvas.height=Math.max(1,Math.round(height*factor));
+      const context=canvas.getContext('2d');
+      if(!context)throw new Error('Image compression unavailable on this browser');
+      context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+      const quality=Math.max(.60,.84-attempt*.045);
+      let result=await canvasToBlob(canvas,'image/webp',quality);
+      if(result.type!=='image/webp')result=await canvasToBlob(canvas,'image/jpeg',quality);
+      if(result.size<=1024*1024)return result;
+      maxEdge=Math.round(maxEdge*.82);
+    }
+    throw new Error('Could not compress photo under 1 MB. Choose a smaller picture.');
+  } finally {if(objectUrl)URL.revokeObjectURL(objectUrl);}
 }
 $('#memoryForm').addEventListener('submit', async event => {
   event.preventDefault();
@@ -515,7 +533,7 @@ $('#memoryForm').addEventListener('submit', async event => {
   safeText(status,'Uploading privately to your space...');
   try {
     if (!window.LoveCloud?.space) throw new Error('Create or join a private space first.');
-    const blob=await compressedImageFile(file);
+    const blob=await optimizePhotoForCloud(file);
     await window.LoveCloud.save({title,date:$('#memoryDate').value,kind:'memory',image:blob});
     event.target.reset();safeText(status,'Saved privately to this space! ♡');
   }catch(error){console.error(error);safeText(status,error.message||'Could not save. Please retry.');}
@@ -525,9 +543,12 @@ $('#saveStrip').addEventListener('click', async () => {
   if (!stripCanvas) return;
   const btn = $('#saveStrip'); btn.disabled = true;
   try {
-    const blob = await canvasToBlob(stripCanvas, 'image/png');
+    const blob = await optimizePhotoForCloud(stripCanvas);
     if(window.LoveCloud?.user) {
-      await window.LoveCloud.save({ title:'From our LoveBooth ♡', date:manilaDay(new Date()), kind:'booth', image:blob, motion:motionClips.find(Boolean)||null });
+      const clip=motionClips.find(Boolean)||null;
+      const uploadMotion=clip?.size<=4*1024*1024?clip:null;
+      await window.LoveCloud.save({ title:'From our LoveBooth ♡', date:manilaDay(new Date()), kind:'booth', image:blob, motion:uploadMotion });
+      if(clip && !uploadMotion)toast('Live Moment clip was too large for cloud storage; still photo saved.');
       safeText($('#resultFeedback'), 'Saved privately to both devices — streak updated! ♡');
     } else {
       throw new Error('Create or join a space to share this strip. You can still download the PNG.');
