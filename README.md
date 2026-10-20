@@ -88,3 +88,25 @@ README.md                  This guide
 ## Dark mode contrast fix
 
 This package includes a dark-mode contrast patch at the bottom of `style.css`. It corrects photobooth inputs, labels, camera-switch and upload controls, placeholders, and low-contrast text without changing the light theme or responsive breakpoints.
+
+## ♫ Mini vinyl music player (private beta)
+
+The Music room lets members save up to eight Spotify track, playlist or album URLs per
+private space. Optional song title and artist labels are saved in Supabase
+`space_settings.booth_preferences.music_links`; no music files are uploaded to Supabase.
+
+- Clicking **Listen** shows a floating pink/violet mini record player outside the
+  hash-routed page content, so navigating between LoveBooth pages does not recreate it.
+- The disc spins when playback is active; the mini **Play/Pause** button uses
+  Spotify's official iFrame API. If browser autoplay restrictions prevent playback,
+  users may have to tap Play directly in the Spotify embed.
+- **Spotify volume cannot be adjusted by a third-party embedded widget.**
+  The mini volume slider is disabled for Spotify; control Spotify's audio through
+  Spotify's own UI, where available, or your device volume.
+- The Music room also accepts an **audio file from your device** (MP3, M4A, etc.).
+  Its volume slider works with that local browser audio playback, but the file is
+  never shared, uploaded, or persisted beyond the current browser session.
+- Mobile browser background playback is controlled by the browser and OS;
+  switching away from the tab or locking the phone may pause embedded content.
+- Close stops playback and releases the temporary local audio object URL.
+- Spotify may restrict playback depending on device, region and account state.
