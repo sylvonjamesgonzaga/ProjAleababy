@@ -102,7 +102,7 @@
       if(!api.space||!api.user)throw new Error('Join a private space to save its soundtrack.');
       if(!Array.isArray(links)||links.length>8)throw new Error('Your soundtrack can save up to 8 Spotify links.');
       const cleaned=links.map(item=>({
-        type:String(item?.type||''),id:String(item?.id||''),label:String(item?.label||'').slice(0,48)
+        type:String(item?.type||''),id:String(item?.id||''),label:String(item?.label||'').slice(0,48),artist:String(item?.artist||'').slice(0,48)
       }));
       if(cleaned.some(item=>!['track','album','playlist'].includes(item.type)||!/^[A-Za-z0-9]{22}$/.test(item.id)))
         throw new Error('Only Spotify track, album, and playlist links are supported.');
