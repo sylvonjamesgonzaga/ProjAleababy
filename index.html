@@ -13,6 +13,7 @@
   <script defer src="supabase-config.js"></script>
   <script defer src="cloud.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="music.js"></script>
 </head>
 <body>
   <div class="top-ribbon" aria-hidden="true">♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU</div>
@@ -24,12 +25,14 @@
       <a href="#arcade" data-nav="arcade">Love arcade</a>
       <a href="#scrapbook" data-nav="scrapbook">Scrapbook</a>
       <a href="#letters" data-nav="letters">Letters</a>
+      <a href="#music" data-nav="music">♫ Music</a>
     </nav>
     <div class="header-utilities"><button type="button" id="themeToggle" class="utility-btn" aria-label="Switch to dark mode" title="Toggle light or dark mode">☾ <span>Dark</span></button><button type="button" id="soundToggle" class="utility-btn" aria-label="Mute sounds" title="Mute or unmute sounds">♫ <span>Sound on</span></button></div>
     <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-controls="mobileNav" aria-expanded="false">☰</button>
   </header>
   <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
     <a href="#home" data-nav="home">Home</a><a href="#studio" data-nav="studio">Photo booth</a><a href="#arcade" data-nav="arcade">Love arcade</a><a href="#scrapbook" data-nav="scrapbook">Scrapbook</a><a href="#letters" data-nav="letters">Letters</a>
+      <a href="#music" data-nav="music">♫ Music</a>
   </nav>
   <main id="main">
     <section data-page="home" class="page home-page" aria-labelledby="hero-title">
@@ -138,7 +141,56 @@
       <div class="letter-grid" id="letterGrid"></div>
       <div class="letter-signoff">sealed with so much love <span>♡</span></div>
     </section>
+    <section data-page="music" class="page music-page" hidden aria-labelledby="music-heading">
+      <div class="page-heading">
+        <span class="micro-label">♫ ROOM 05 / OUR SOUNDTRACK</span>
+        <h1 id="music-heading">Every song feels like <em>us.</em> ♡</h1>
+        <p>Save songs you love and listen while you explore our little world.</p>
+      </div>
+      <div class="music-grid">
+        <article class="panel music-card music-add-card">
+          <div class="panel-top"><span class="micro-label">ADD A LITTLE MELODY</span><span aria-hidden="true">♪</span></div>
+          <h2>Our <em>playlist.</em></h2>
+          <p>Paste a Spotify song, album, or playlist URL. Each private LoveBooth space can save up to eight favorites.</p>
+          <form id="musicAddForm" class="music-add-form">
+            <label>Spotify link
+              <input id="musicSpotifyUrl" type="url" inputmode="url" autocomplete="url" required maxlength="400" placeholder="https://open.spotify.com/track/...">
+            </label>
+            <label>Nickname <span class="muted">(optional)</span>
+              <input id="musicNickname" maxlength="48" placeholder="e.g. Our favorite song ♡">
+            </label>
+            <button type="submit" class="btn btn-hot">＋ Save this song</button>
+            <p class="control-hint" id="musicFormStatus" role="status" aria-live="polite"></p>
+          </form>
+          <p class="control-hint">To save shared music, join a private space first. Songs stay on Spotify—this does not use your Supabase photo storage.</p>
+        </article>
+        <article class="panel music-card music-library-card">
+          <div class="panel-top"><span class="micro-label">OUR LITTLE JUKEBOX</span><span aria-hidden="true">♡</span></div>
+          <h2>Made for <em>our ears.</em></h2>
+          <div class="music-feature-art" aria-hidden="true"><span>♫</span><span>♡</span><span>♪</span></div>
+          <div id="musicLibrary" class="music-library" aria-live="polite">
+            <p class="control-hint">Add a Spotify link to start our soundtrack ♡</p>
+          </div>
+          <p class="control-hint" id="musicLibraryStatus">Choose a song to open the floating Spotify player.</p>
+        </article>
+      </div>
+      <p class="music-smallprint">Spotify's embedded player controls playback and may require a Spotify login or a tap to start. Available music and playback length depend on Spotify, your location, and your account.</p>
+    </section>
   </main>
+  <aside id="musicDock" class="music-dock" aria-label="Floating Spotify music player" hidden>
+    <div class="music-dock-header">
+      <div class="music-dock-headings"><span aria-hidden="true">♫</span> <strong id="musicDockTitle">Our soundtrack</strong></div>
+      <div class="music-dock-actions">
+        <button id="musicDockToggle" type="button" aria-label="Minimize music player" title="Minimize player">−</button>
+        <button id="musicDockClose" type="button" aria-label="Close music player" title="Stop and close">×</button>
+      </div>
+    </div>
+    <div class="music-dock-body">
+      <iframe id="spotifyEmbed" title="Spotify music player" loading="eager" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <p>Tap Play inside Spotify to start listening. The player remains available while you explore LoveBooth.</p>
+      <a id="musicSpotifyOpen" target="_blank" rel="noopener noreferrer">Open in Spotify ↗</a>
+    </div>
+  </aside>
   <footer class="site-footer"><div><span class="wordmark footer-wordmark">♥ lovebooth<span class="wordmark-star">✦</span></span><p>a little home for all our favorite moments.</p></div><div class="footer-note">handmade with ♡ and probably too many hearts. <span id="footerYear"></span></div><a href="#home" class="to-top">↑ Back to the top</a></footer>
   <dialog id="letterDialog" class="love-dialog" aria-labelledby="dialogTitle"><button type="button" class="dialog-close" id="letterClose" aria-label="Close letter">×</button><div class="dialog-icon">💌</div><span class="micro-label">OPENED WITH LOVE</span><h2 id="dialogTitle">For you</h2><p id="dialogBody"></p><span class="dialog-signature" id="dialogSignature">Always, me ♡</span></dialog>
   <dialog id="gameDialog" class="game-dialog" aria-labelledby="gameDialogTitle"><button type="button" class="dialog-close" id="gameDialogClose" aria-label="Close">×</button><div class="game-dialog-heart">♥</div><h2 id="gameDialogTitle">You won my heart!</h2><p id="gameDialogBody">It was always yours anyway.</p><button type="button" class="btn btn-hot" id="gameDialogOkay">Keep this heart ♡</button></dialog>
