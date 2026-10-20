@@ -7,13 +7,13 @@
   <meta name="description" content="LoveBooth — a little world of pictures, play, memories, and love letters.">
   <title>LoveBooth ♡ A little world for us</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=music-20261020-r2">
+  <link rel="stylesheet" href="style.css?v=mini-vinyl-v1">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script defer src="config.js"></script>
   <script defer src="supabase-config.js"></script>
   <script defer src="cloud.js?v=music-20261020-r2"></script>
   <script defer src="app.js?v=music-20261020-r2"></script>
-  <script defer src="music.js?v=music-20261020-r2"></script>
+  <script defer src="music.js?v=mini-vinyl-v1"></script>
 </head>
 <body>
   <div class="top-ribbon" aria-hidden="true">♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU</div>
@@ -156,12 +156,21 @@
             <label>Spotify link
               <input id="musicSpotifyUrl" type="url" inputmode="url" autocomplete="url" required maxlength="400" placeholder="https://open.spotify.com/track/...">
             </label>
-            <label>Nickname <span class="muted">(optional)</span>
-              <input id="musicNickname" maxlength="48" placeholder="e.g. Our favorite song ♡">
+            <label>Song title <span class="muted">(optional)</span>
+              <input id="musicNickname" maxlength="48" placeholder="e.g. Our Song ♡">
+            </label>
+            <label>Artist <span class="muted">(optional)</span>
+              <input id="musicArtist" maxlength="48" placeholder="e.g. Your favorite artist">
             </label>
             <button type="submit" class="btn btn-hot">＋ Save this song</button>
             <p class="control-hint" id="musicFormStatus" role="status" aria-live="polite"></p>
           </form>
+          <div class="music-local-option">
+            <span class="micro-label">✿ OR PLAY YOUR OWN AUDIO</span>
+            <label for="musicLocalFile">Choose a song from this device</label>
+            <input id="musicLocalFile" type="file" accept="audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/webm,.mp3,.m4a,.ogg,.wav,.webm">
+            <p class="control-hint">Only on this device, not uploaded or shared. Local songs support the soft-volume slider in the mini player.</p>
+          </div>
           <p class="control-hint">To save shared music, join a private space first. Songs stay on Spotify—this does not use your Supabase photo storage.</p>
         </article>
         <article class="panel music-card music-library-card">
@@ -177,17 +186,34 @@
       <p class="music-smallprint">Spotify's embedded player controls playback and may require a Spotify login or a tap to start. Available music and playback length depend on Spotify, your location, and your account.</p>
     </section>
   </main>
-  <aside id="musicDock" class="music-dock" aria-label="Floating Spotify music player" hidden>
-    <div class="music-dock-header">
-      <div class="music-dock-headings"><span aria-hidden="true">♫</span> <strong id="musicDockTitle">Our soundtrack</strong></div>
+  <aside id="musicDock" class="music-dock mini-vinyl-dock" aria-label="Floating LoveBooth mini music player" hidden>
+    <div class="mini-player-top">
+      <div class="mini-record-art" aria-hidden="true">
+        <div class="mini-vinyl"><span class="mini-vinyl-label">♥</span></div>
+      </div>
+      <div class="mini-player-info">
+        <span class="mini-player-kicker">♪ OUR LITTLE SOUNDTRACK</span>
+        <strong id="musicDockTitle">Our song ♡</strong>
+        <span id="musicDockArtist">LoveBooth radio</span>
+      </div>
       <div class="music-dock-actions">
         <button id="musicDockToggle" type="button" aria-label="Minimize music player" title="Minimize player">−</button>
         <button id="musicDockClose" type="button" aria-label="Close music player" title="Stop and close">×</button>
       </div>
     </div>
-    <div class="music-dock-body">
-      <iframe id="spotifyEmbed" title="Spotify music player" loading="eager" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <p>Tap Play inside Spotify to start listening. The player remains available while you explore LoveBooth.</p>
+    <div class="mini-player-controls">
+      <button id="musicMiniPlay" type="button" class="mini-player-play" aria-label="Play music" title="Play or pause">▶</button>
+      <div class="mini-player-volume">
+        <label for="musicVolume">Soft volume <span id="musicVolumeValue">45%</span></label>
+        <input id="musicVolume" type="range" min="0" max="100" step="1" value="45" aria-describedby="musicVolumeHint">
+      </div>
+      <span class="mini-player-heart" aria-hidden="true">♡</span>
+    </div>
+    <p id="musicVolumeHint" class="mini-player-note">Local audio volume can be adjusted here.</p>
+    <div class="music-dock-body" id="musicDockBody">
+      <div id="spotifyEmbedMount" class="spotify-embed-mount" aria-label="Spotify embedded player"></div>
+      <audio id="musicLocalAudio" preload="metadata"></audio>
+      <p id="musicPlayerHelp">For Spotify, tap Play in its player if your browser blocks the mini button.</p>
       <a id="musicSpotifyOpen" target="_blank" rel="noopener noreferrer">Open in Spotify ↗</a>
     </div>
   </aside>
