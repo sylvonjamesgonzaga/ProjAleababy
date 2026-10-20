@@ -1,14 +1,36 @@
 -- LoveBooth beta: one-time migration AFTER supabase-spaces.sql.
 -- Run on the SAME Supabase project, BEFORE deploying the beta frontend.
--- This intentionally refuses to run if old uploads exist, because otherwise
--- their bytes would not be counted. Contact us for a safe backfill in that case.
+-- Existing uploads are backfilled from Supabase Storage metadata, and the
+-- migration aborts without changes if any stored object cannot be accounted for.
 begin;
 
+-- Existing objects are retained. Abort if a size or space cannot be validated.
 do $$
 begin
-  if exists (select 1 from public.memories)
-     or exists (select 1 from storage.objects where bucket_id='lovebooth-spaces') then
-    raise exception 'Existing LoveBooth media found. Backfill stored sizes before enabling quotas; do NOT delete existing memories.';
+  if exists (
+    select 1 from storage.objects o
+    where o.bucket_id='lovebooth-spaces'
+      and (
+        coalesce(o.metadata->>'size','') !~ '^[0-9]+$'
+        or not exists (
+          select 1 from public.spaces sp
+          where sp.id::text=split_part(o.name,'/',1)
+        )
+      )
+  ) then
+    raise exception 'Media backfill requires review: invalid size or unknown space';
+  end if;
+  if exists (
+    select 1 from public.memories m
+    where not exists (
+      select 1 from storage.objects o
+      where o.bucket_id='lovebooth-spaces' and o.name=m.photo_path
+    ) or (m.motion_path is not null and not exists (
+      select 1 from storage.objects o
+      where o.bucket_id='lovebooth-spaces' and o.name=m.motion_path
+    ))
+  ) then
+    raise exception 'Media backfill requires review: memory references missing files';
   end if;
 end $$;
 
@@ -18,6 +40,25 @@ alter table public.spaces
   add column quota_reserved_bytes bigint not null default 0 check (quota_reserved_bytes >= 0);
 alter table public.memories
   add column stored_bytes bigint not null default 0 check (stored_bytes >= 0);
+
+-- Account for existing photographs + videos linked to each memory.
+UPDATE public.memories m
+SET stored_bytes =
+  COALESCE((SELECT (o.metadata->>'size')::bigint FROM storage.objects o
+    WHERE o.bucket_id='lovebooth-spaces' AND o.name=m.photo_path),0)
+  + COALESCE((SELECT (o.metadata->>'size')::bigint FROM storage.objects o
+    WHERE o.bucket_id='lovebooth-spaces' AND o.name=m.motion_path),0);
+
+-- Count every file in each space, including pre-existing orphaned files.
+-- The unreferenced bytes remain reserved until safely cleaned up later.
+UPDATE public.spaces sp
+SET quota_used_bytes=COALESCE((
+  SELECT sum((o.metadata->>'size')::bigint)
+  FROM storage.objects o
+  WHERE o.bucket_id='lovebooth-spaces'
+    AND split_part(o.name,'/',1)=sp.id::text
+),0);
+
 
 create table public.media_reservations (
   upload_id uuid primary key,
