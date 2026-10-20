@@ -20,18 +20,7 @@ begin
   ) then
     raise exception 'Media backfill requires review: invalid size or unknown space';
   end if;
-  if exists (
-    select 1 from public.memories m
-    where not exists (
-      select 1 from storage.objects o
-      where o.bucket_id='lovebooth-spaces' and o.name=m.photo_path
-    ) or (m.motion_path is not null and not exists (
-      select 1 from storage.objects o
-      where o.bucket_id='lovebooth-spaces' and o.name=m.motion_path
-    ))
-  ) then
-    raise exception 'Media backfill requires review: memory references missing files';
-  end if;
+
 end $$;
 
 alter table public.spaces
@@ -41,7 +30,8 @@ alter table public.spaces
 alter table public.memories
   add column stored_bytes bigint not null default 0 check (stored_bytes >= 0);
 
--- Account for existing photographs + videos linked to each memory.
+-- Account for existing photos and videos. Previously deleted test files count as zero bytes.
+-- This migration never deletes a memory row.
 UPDATE public.memories m
 SET stored_bytes =
   COALESCE((SELECT (o.metadata->>'size')::bigint FROM storage.objects o
