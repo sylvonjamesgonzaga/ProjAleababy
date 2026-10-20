@@ -229,3 +229,13 @@ html[data-theme="dark"] .upload-button:focus-within {
   outline: 3px solid #ffb5d1;
   outline-offset: 3px;
 }
+
+/* Private beta: per-space quota display */
+.space-storage{margin-top:18px;padding:15px;border:1px solid var(--line,#dfb4cb);border-radius:14px;background:var(--paper,#fff7fa);color:var(--ink,#372336)}
+.space-storage[hidden]{display:none}
+.space-storage-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.space-storage-head span,.space-storage small{font-size:12px;opacity:.8}
+.space-storage progress{display:block;width:100%;height:11px;margin:10px 0;accent-color:#d95c92;border:0;border-radius:20px;overflow:hidden}
+.space-storage progress::-webkit-progress-bar{background:#eddce8;border-radius:20px}
+.space-storage progress::-webkit-progress-value{background:#d95c92;border-radius:20px}
+.space-storage progress::-moz-progress-bar{background:#d95c92;border-radius:20px}
