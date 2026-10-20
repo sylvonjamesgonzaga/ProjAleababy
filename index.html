@@ -119,6 +119,11 @@
           <p><strong id="cloudWho"></strong> <span class="space-id-label" id="spaceCodeLabel"></span></p>
           <select id="spaceSwitcher" aria-label="Switch between spaces" hidden></select>
           <div class="space-actions"><button type="button" class="btn btn-light" id="copySpaceInvite">↗ Copy invite</button><button type="button" class="btn btn-light" id="joinAnotherSpace">＋ Another space</button><button type="button" class="btn btn-light" id="customizeSpace">✎ Customize</button><button type="button" class="btn btn-light" id="refreshCloud">↻ Sync</button><button type="button" class="btn btn-outline" id="cloudLogout">Sign out on this device</button></div>
+          <div id="spaceStorage" class="space-storage" hidden>
+            <div class="space-storage-head"><strong>♡ Our shared storage</strong><span id="spaceStorageText" aria-live="polite">Checking space usage...</span></div>
+            <progress id="spaceStorageProgress" value="0" max="100" aria-label="Space storage used"></progress>
+            <small>Private beta · 100 MB per space. Photos are compressed before uploading.</small>
+          </div>
         </div>
       </section>
       <div class="streak-banner panel"><span class="streak-flame">🔥</span><div><span class="micro-label">OUR PHOTOBOOTH STREAK</span><strong id="streakCount">—</strong><p id="streakMessage">Join a space, then save a photobooth strip each day to grow your shared streak.</p></div><span class="streak-heart">♡</span></div>
