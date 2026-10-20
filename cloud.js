@@ -13,35 +13,56 @@
   const q = s => document.querySelector(s);
   let authUser=null, channel=null, lastSetting=null;
   const api = {
-    configured:!!client, client, user:null, space:null, spaces:[], records:[], settings:null,
+    configured:!!client, client, user:null, space:null, spaces:[], records:[], settings:null, usage:null,
     emit(name,detail=null){window.dispatchEvent(new CustomEvent(name,{detail}));},
     async save({title,date,kind,image,motion=null}) {
       if(!api.user || !api.space)throw new Error('Create or join a space to save and share memories.');
-      if(!image || !['image/jpeg','image/png','image/webp'].includes(image.type))throw new Error('Use JPG, PNG or WebP images.');
-      if(image.size>14*1024*1024)throw new Error('Photo exceeds 14 MB.');
-      const owner=api.user.id, spaceId=api.space.id, id=crypto.randomUUID();
-      const ext=image.type==='image/png'?'png':image.type==='image/webp'?'webp':'jpg';
-      const photo_path=`${spaceId}/${owner}/${id}.${ext}`;
-      let motion_path=null;const uploaded=[];
-      try {
-        const {error:ie}=await client.storage.from(bucket).upload(photo_path,image,{contentType:image.type,upsert:false});
-        if(ie)throw ie;uploaded.push(photo_path);
-        if(motion && ['video/webm','video/mp4'].includes(motion.type) && motion.size<=14*1024*1024){
-          motion_path=`${spaceId}/${owner}/${id}.${motion.type==='video/mp4'?'mp4':'webm'}`;
-          const {error:me}=await client.storage.from(bucket).upload(motion_path,motion,{contentType:motion.type,upsert:false});
-          if(me)throw me;uploaded.push(motion_path);
-        }
-        const {error:de}=await client.from('memories').insert({space_id:spaceId,owner_id:owner,kind,title:title.slice(0,85),memory_date:date||null,photo_path,motion_path});
-        if(de)throw de;
-      }catch(err){if(uploaded.length)await client.storage.from(bucket).remove(uploaded);throw err;}
+      if(!image || !['image/jpeg','image/png','image/webp'].includes(image.type))
+        throw new Error('Use JPG, PNG or WebP images.');
+      if(image.size>1024*1024)throw new Error('Compressed photo must be under 1 MB.');
+      if(motion && (!['video/webm','video/mp4'].includes(motion.type)||motion.size>4*1024*1024))
+        throw new Error('Live Moment must be WebM/MP4 under 4 MB.');
+      const form=new FormData();
+      form.append('space_id',api.space.id);
+      form.append('title',title);
+      form.append('kind',kind);
+      form.append('date',date||'');
+      form.append('image',image,'memory.'+(image.type==='image/webp'?'webp':image.type==='image/png'?'png':'jpg'));
+      if(motion)form.append('motion',motion,'moment.'+(motion.type==='video/mp4'?'mp4':'webm'));
+      const {data,error}=await client.functions.invoke('media',{body:form});
+      if(error){
+        let message=error.message||'Upload failed';
+        if(error.context?.json){try{const response=await error.context.json();message=response.error||message;}catch{}}
+        throw new Error(message);
+      }
+      if(data?.error)throw new Error(data.error);
+      if(!data?.ok)throw new Error('Media service returned an unexpected result.');
       await api.refresh();
+      await api.readUsage();
     },
     async remove(record){
-      if(!api.user||!api.space||record.space_id!==api.space.id||record.owner_id!==api.user.id)throw new Error('Only the uploader can remove this photo.');
-      const {error}=await client.from('memories').delete().eq('id',record.id).eq('space_id',api.space.id).eq('owner_id',api.user.id);
-      if(error)throw error;
-      await client.storage.from(bucket).remove([record.photo_path,record.motion_path].filter(Boolean));
+      if(!api.user||!api.space||record.space_id!==api.space.id||record.owner_id!==api.user.id)
+        throw new Error('Only the uploader can remove this photo.');
+      const {data,error}=await client.functions.invoke('media',{body:{action:'remove',id:record.id}});
+      if(error){
+        let message=error.message||'Could not remove photo';
+        if(error.context?.json){try{const response=await error.context.json();message=response.error||message;}catch{}}
+        throw new Error(message);
+      }
+      if(data?.error)throw new Error(data.error);
+      if(!data?.ok)throw new Error('Media service returned an unexpected result.');
       await api.refresh();
+      await api.readUsage();
+    },
+    async readUsage(){
+      if(!api.space){api.usage=null;renderUsage();return;}
+      const selected=api.space.id;
+      const {data,error}=await client.from('spaces')
+        .select('quota_bytes,quota_used_bytes,quota_reserved_bytes').eq('id',selected).single();
+      if(error)throw error;
+      if(api.space?.id!==selected)return;
+      api.usage=data;
+      renderUsage();
     },
     async refresh(){
       if(!api.space||!api.user){api.records=[];api.emit('lovecloud:updated');api.emit('lovecloud:streak');return;}
@@ -88,11 +109,11 @@
       if(error)throw error;
       await api.readSettings();return true;
     },
-    async sync(){await Promise.all([api.refresh(),api.readSettings()]);},
+    async sync(){await Promise.all([api.refresh(),api.readSettings(),api.readUsage()]);},
     async selectSpace(id){
       const space=api.spaces.find(item=>item.id===id);
       if(!space)throw new Error('Space not available on this device.');
-      api.space=space;api.user=authUser;api.records=[];api.settings=null;
+      api.space=space;api.user=authUser;api.records=[];api.settings=null;api.usage=null;
       localStorage.setItem('lovebooth-active-space',id);
       updateUI();api.emit('lovecloud:session');api.emit('lovecloud:updated');
       if(channel)await client.removeChannel(channel);
@@ -105,8 +126,21 @@
   };
   window.LoveCloud=api;
   function status(message){if(q('#cloudStatus'))q('#cloudStatus').textContent=message;}
+  function renderUsage(){
+    const box=q('#spaceStorage');
+    if(!box)return;
+    box.hidden=!api.space;
+    const used=api.usage?.quota_used_bytes||0, pending=api.usage?.quota_reserved_bytes||0;
+    const quota=api.usage?.quota_bytes||104857600;
+    const fmt=bytes=>(bytes/1048576).toFixed(1)+' MB';
+    q('#spaceStorageText').textContent=api.usage
+      ?`${fmt(used)} used of ${fmt(quota)}${pending?' · '+fmt(pending)+' uploading':''}`
+      :'Checking space usage...';
+    q('#spaceStorageProgress').value=Math.min(100,Math.round((used+pending)*100/quota));
+  }
   function updateUI(){
     const has=!!api.space;
+    renderUsage();
     q('#spaceGate').hidden=has;
     q('#cloudActions').hidden=!has;
     const name=has?api.space.name:'Your own little world';
