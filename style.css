@@ -293,3 +293,59 @@ html[data-theme='dark'] .music-dock-body a{color:#ffb8d8}
 @media(max-width:980px) and (min-width:821px){.site-nav a{padding:10px 9px;font-size:11px}.site-header{gap:9px}.wordmark{font-size:22px}.utility-btn{padding:7px 10px}}
 @media(max-width:760px){.music-grid{grid-template-columns:1fr}.music-card{padding:19px}.music-feature-art{height:82px;font-size:38px}.music-dock{right:12px;bottom:11px;width:min(370px,calc(100vw - 24px))}.music-dock iframe{height:152px}}
 @media(max-width:380px){.music-track{gap:6px;padding:8px}.music-track-icon{width:30px;height:34px}.music-track-play{padding:6px}.music-track-info strong{font-size:12px}}
+
+
+/* LOVEBOOTH MINI VINYL — floats above every LoveBooth page */
+.music-local-option{margin:16px 0;padding:17px;border:1.5px dashed #ddb5cd;border-radius:16px;background:rgba(255,228,241,.4);display:grid;gap:7px}
+.music-local-option>label{font-weight:700;font-size:13px}
+.music-local-option input[type="file"]{max-width:100%;font-size:12px}
+.music-local-option .control-hint{font-size:11px;margin:0;line-height:1.5}
+.mini-vinyl-dock{width:min(395px,calc(100vw - 26px));border-radius:22px;border:1px solid #dfa9c5;background:#fff7fb;box-shadow:0 18px 44px rgba(76,29,71,.27);color:#422c40}
+.mini-player-top{display:flex;align-items:center;gap:11px;padding:12px 13px 7px}
+.mini-record-art{position:relative;flex:none;width:66px;height:66px;display:grid;place-items:center}
+.mini-record-art::after{content:'✦';position:absolute;top:-4px;right:-5px;color:#e472ad;font-size:18px}
+.mini-vinyl{width:63px;height:63px;border-radius:50%;position:relative;background:repeating-radial-gradient(circle,#24202e 0 3px,#372a3e 3px 4.5px,#1d1b24 4.5px 6.5px);border:3px solid #302536;box-shadow:0 4px 12px #47304444,inset 0 0 3px #ffffff48;animation:loveboothVinylSpin 3.8s linear infinite;animation-play-state:paused}
+.mini-vinyl::before{content:'';position:absolute;inset:17px;border-radius:50%;background:linear-gradient(140deg,#ffc2dd,#f47dad);border:2px solid #ffeaf2}
+.mini-vinyl::after{content:'';position:absolute;inset:28px;border-radius:50%;background:#fff8f9;box-shadow:0 0 0 1px #bf638e}
+.mini-vinyl-label{position:absolute;z-index:2;left:10px;top:7px;font-size:10px;color:#fd7cac;transform:rotate(-24deg)}
+.mini-vinyl-dock.is-playing .mini-vinyl{animation-play-state:running}
+@keyframes loveboothVinylSpin{to{transform:rotate(360deg)}}
+.mini-player-info{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.mini-player-kicker{font:700 9px 'DM Sans',sans-serif;letter-spacing:.1em;color:#ba5989}
+.mini-player-info strong{font:700 16px 'Fredoka',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-player-info>span:last-child{color:#896a82;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.mini-vinyl-dock .music-dock-actions{align-self:flex-start;gap:4px}
+.mini-vinyl-dock .music-dock-actions button{height:26px;width:26px;font-size:19px;min-height:unset}
+.mini-player-controls{display:flex;align-items:center;gap:13px;padding:7px 14px 8px}
+.mini-player-play{display:grid;place-items:center;flex:none;width:42px;height:42px;border:0;border-radius:50%;background:#e86a9e;color:#fff;box-shadow:0 4px 0 #ba497a;font-size:16px;cursor:pointer}
+.mini-player-play:disabled{opacity:.55;cursor:not-allowed}
+.mini-player-play:not(:disabled):hover{background:#d5528e}
+.mini-player-volume{min-width:0;flex:1;display:grid;gap:6px}
+.mini-player-volume label{display:flex;justify-content:space-between;font:700 11px 'DM Sans',sans-serif;color:#79506c}
+.mini-player-volume input[type="range"]{margin:0;width:100%;min-height:18px;accent-color:#db73a1;cursor:pointer}
+.mini-player-volume input[type="range"]:disabled{opacity:.3;cursor:not-allowed}
+.mini-player-heart{color:#e879aa;font-size:28px;line-height:1}
+.mini-player-note{margin:0;padding:0 15px 9px;color:#8f6780;font-size:10px;line-height:1.5}
+.mini-vinyl-dock .music-dock-body{padding:6px 12px 12px}
+.mini-vinyl-dock .music-dock-body .spotify-embed-mount{width:100%;min-height:154px}
+.mini-vinyl-dock .music-dock-body .spotify-embed-mount[hidden]{display:none}
+.mini-vinyl-dock .music-dock-body iframe{width:100%;height:154px;border:none;border-radius:12px}
+.mini-vinyl-dock .music-dock-body audio[hidden]{display:none}
+.mini-vinyl-dock .music-dock-body a{display:inline-block;margin-top:5px}
+.mini-vinyl-dock .music-dock-body p{font-size:11px;margin:4px 0;line-height:1.5}
+html[data-theme='dark'] .mini-vinyl-dock{background:#33243e;color:#fff0fa;border-color:#976b93}
+html[data-theme='dark'] .mini-player-info>span:last-child,html[data-theme='dark'] .mini-player-note,html[data-theme='dark'] .mini-player-volume label{color:#e2bdd7}
+html[data-theme='dark'] .music-local-option{background:rgba(108,71,108,.35);border-color:#aa86a6}
+html[data-theme='dark'] .music-local-option>label{color:#fbe1f2}
+@media(max-width:600px){
+  .mini-vinyl-dock{right:10px;bottom:10px;width:min(360px,calc(100vw - 20px));border-radius:19px}
+  .mini-player-top{gap:9px;padding:10px 10px 5px}
+  .mini-record-art{width:54px;height:54px}
+  .mini-vinyl{width:53px;height:53px}
+  .mini-vinyl::before{inset:14px}
+  .mini-vinyl::after{inset:23px}
+  .mini-player-info strong{font-size:14px}
+  .mini-player-kicker{font-size:8px}
+  .mini-player-controls{padding:5px 10px}
+}
+@media(prefers-reduced-motion:reduce){.mini-vinyl{animation:none!important}}
