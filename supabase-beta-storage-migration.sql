@@ -34,9 +34,17 @@ revoke all on public.media_reservations from public, anon, authenticated;
 drop policy if exists "Members save memories in own space" on public.memories;
 drop policy if exists "Upload owner can delete memory" on public.memories;
 revoke insert, delete on public.memories from authenticated;
+revoke insert(space_id,owner_id,kind,title,memory_date,photo_path,motion_path)
+  on public.memories from authenticated;
 drop policy if exists "Members only upload to own space and device folder" on storage.objects;
 drop policy if exists "File uploader can remove files" on storage.objects;
 -- Keep member SELECT policies for gallery downloads and read-only metadata.
+-- Functions are service-role-only, and the trusted server needs explicit table rights.
+grant usage on schema public to service_role;
+grant select,update on public.spaces to service_role;
+grant select,insert,delete on public.memories to service_role;
+grant select,insert,delete on public.media_reservations to service_role;
+grant select on public.space_members to service_role;
 
 grant select(quota_bytes,quota_used_bytes,quota_reserved_bytes)
   on public.spaces to authenticated;
