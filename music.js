@@ -151,12 +151,12 @@
     spotifyLink.href=itemUrl;
     help.textContent='Tap Play in Spotify if your browser blocks the mini button.';
     setPlaying(false);revealDock();syncMode();
-    const generation=++spotifyGeneration;
     libraryStatus.textContent='Your mini player stays while you explore LoveBooth ♡';
     if(controller){
       try{controller.loadEntity(itemUrl);playButton.disabled=false;return;}
-      catch(error){controller=null;}
+      catch(error){stopSpotify();}
     }
+    const generation=++spotifyGeneration;
     try{
       const api=await spotifyApiReady();
       if(generation!==spotifyGeneration||activeType!=='spotify')return;
