@@ -1,0 +1,90 @@
+# LoveBooth ♡ — Private Spaces Edition (v3)
+
+**Make a couple or group space, share only its 8-character ID and shared password, and stay signed in on your own device.** Photos, streak, customized love letters, quiz, and photobooth defaults live in the selected private space. Supports desktops, phones, and tablets. Flappy Dragon, dark mode, sound effects, still photos and Live Moment continue from v2.
+
+## Privacy and important differences from v2
+
+- **This is a NEW Supabase database schema**, not an automatic migration from LoveBooth v2 or Mind Gym. Use a **new** Supabase project or do a separately planned migration.
+- V3 has **removed all 14 personal photos from the public website files**, so they will not leak via GitHub Pages. After creating a space, upload your existing photos *privately* from your phones into its scrapbook. The photos are still in your earlier V2 archive if needed. Do not put those images back under `assets/` when deploying publicly.
+- Static website HTML/CSS/JS are public; private images and personalized messages are stored only in Supabase with group-based Row Level Security (RLS) and a **private** Storage bucket. Signed media URLs are temporary but can be shared by anyone who possesses the link until expiry.
+- All members of a space share its password. The password is **not** a Supabase account password; an Edge Function checks it securely. Each browser receives a different anonymous Supabase Auth identity, which stays signed in on that device. Never put a group password or service key into source code.
+- With the current design, **couple spaces allow 6 device identities** (for example two phones + tablets/laptops) and friend-group spaces 12. Anyone holding the ID and password can join until full. For a stricter two-person identity guarantee, add named invitations or passkeys later.
+- Clearing browser/site data, signing out, or changing device requires entering the space ID and password again. Persistent sign-in lasts as long as Supabase's token-refresh and session policies permit; it's not an unconditional lifetime login.
+- Anonymous sign-ins can be abused to create unwanted accounts. Before wide public launch, enable Supabase Auth CAPTCHA, rate limiting, and monitor usage/storage. The Edge Function also applies a limited per-identity wrong-password attempt counter.
+
+## Step 1 — New Supabase project
+
+1. Visit https://supabase.com/dashboard and create a **separate project** for LoveBooth Spaces.
+2. Open **SQL Editor** → **New query** and execute `supabase-spaces.sql` **once**.
+3. In **Authentication → Providers → Anonymous Sign-Ins**, **enable** anonymous sign-ins. The exact menu wording may differ between dashboard versions.
+4. Confirm Table Editor lists `spaces`, `space_members`, `space_settings`, `memories`, and `space_login_attempts` and Storage lists the **PRIVATE** `lovebooth-spaces` bucket.
+
+## Step 2 — Deploy the password-checking Edge Function
+
+**Required.** Creating/joining a private group cannot be implemented securely in public HTML/JS alone.
+
+Install the Supabase CLI following https://supabase.com/docs/guides/local-development/cli/getting-started . Then, in this website folder:
+
+```bash
+supabase login
+supabase link --project-ref YOUR_SUPABASE_PROJECT_REF
+supabase functions deploy spaces
+```
+
+Deploy with **JWT verification enabled** (the normal/default setting). **Do not** use `--no-verify-jwt`. The function source lives at `supabase/functions/spaces/index.ts`. Your project supplies `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` automatically to Edge Functions on hosted Supabase; do not copy any of them to GitHub/browser code.
+
+The function checks an authenticated Supabase session, hashes the group password with PBKDF2-SHA256 (220,000 iterations and a random salt), and accepts `create` / `join` actions. It adds the requesting device to `space_members` only after the correct password. Wrong-password attempts are limited per device identity.
+
+## Step 3 — Connect the static website to Supabase
+
+Open `supabase-config.js`, then replace only the **Project URL** and **Publishable Key** (`sb_publishable_...`) placeholders. The key is deliberately public and safe with RLS. Do not use an `sb_secret_...` or service-role key here.
+
+## Step 4 — Publish to GitHub Pages
+
+Create a **new GitHub repository**, e.g. `LoveBooth-Spaces`, and upload the contents of this folder. In GitHub **Settings → Pages**, choose **Deploy from a branch → main → /(root)** and save. Your website will be at something like `https://YOUR_USERNAME.github.io/LoveBooth-Spaces/` after GitHub Pages has published it.
+
+**The function files are deployment source only** and are not executed by GitHub Pages. Supabase hosts that Edge Function separately.
+
+## Step 5 — Create a couple space and invite your partner
+
+1. Open your published website → **Scrapbook** → **Create a space**.
+2. Choose a name, `Couple` or `Group`, and a **shared password of at least 10 characters**.
+3. Click **Create our little world**. The server generates an 8-character space ID.
+4. Tap **Copy invite** and send the ID to your partner. **Send the password privately in a different message**, not publicly.
+5. Your partner opens the same website on another phone → **Join a space** → enters the ID and password. They can now see/upload the same private photos, streak and settings.
+6. Each browser stays signed in automatically using Supabase Auth's persisted session. It can also join other spaces, then switch using the space selector without typing the password each day.
+7. Click **Customize** to edit your names, letter titles/texts, and photobooth preferences; use **Love Arcade → Customize quiz** for questions.
+
+## Step 6 — Verify no cross-group leakage
+
+- Create **Space A**, upload a test photo, set a special quiz, save a booth strip and observe streak = 1 on that day.
+- Join **Space A** on a second browser/device; the same items should appear.
+- Create **Space B** with different password on a third browser. Its gallery, streak, messages and quiz should **NOT** contain anything from A.
+- Open the Storage `lovebooth-spaces` bucket in Supabase; files are under `space_id/user_id/file`. This bucket must stay private. Use a browser signed in only to B to test that it cannot access A via Supabase queries.
+
+## Developer file map
+
+```text
+index.html                 Static responsive UI with create/join/switch space controls
+style.css                  Light/dark themes, desktop/tablet/mobile layouts
+app.js                     Photobooth, Live Moment, arcade, editable letters and quizzes
+config.js                  Generic public defaults only — no private couple photos
+cloud.js                   Persistent anonymous Supabase sessions and scoped CRUD
+supabase-config.js         Public Project URL + publishable key
+supabase-spaces.sql        Fresh multi-tenant DB, RLS, private Storage policies
+supabase/functions/spaces/index.ts  Server-side create/join with password checking
+README.md                  This guide
+```
+
+## Limits and safety
+
+- Supabase is **required** for shared groups, storage, and cross-device streaks. Without it, the website's camera/download/game can still work, but group creation and sharing do not.
+- Live Moment creates a still photo + a short replayable clip, not Apple's native Live Photo file format. Mobile camera access requires HTTPS or localhost and camera permission.
+- Photos are uploaded only when you click a save/upload action. Videos and photos are limited to 14 MB each.
+- Someone with the shared group password has access to its memories and can change its questions/letters; choose a strong password and share it carefully. For password changes, space-member removal, or recovering a full couple space, additional administrative controls must be implemented; this version does not claim to provide them.
+- The frontend source has been syntax- and layout-tested locally, but **real Supabase group creation, RLS and cross-device access need testing with your own newly configured Supabase project before relying on privacy claims**.
+
+
+## Dark mode contrast fix
+
+This package includes a dark-mode contrast patch at the bottom of `style.css`. It corrects photobooth inputs, labels, camera-switch and upload controls, placeholders, and low-contrast text without changing the light theme or responsive breakpoints.

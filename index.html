@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6f5">
+  <meta name="description" content="LoveBooth — a little world of pictures, play, memories, and love letters.">
+  <title>LoveBooth ♡ A little world for us</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script defer src="config.js"></script>
+  <script defer src="supabase-config.js"></script>
+  <script defer src="cloud.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="top-ribbon" aria-hidden="true">♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU</div>
+  <header class="site-header">
+    <a href="#home" class="wordmark" aria-label="LoveBooth home"><span class="mark-heart">♥</span> lovebooth<span class="wordmark-star">✳</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#home" data-nav="home" class="is-active">Home</a>
+      <a href="#studio" data-nav="studio">Photo booth <span aria-hidden="true">↗</span></a>
+      <a href="#arcade" data-nav="arcade">Love arcade</a>
+      <a href="#scrapbook" data-nav="scrapbook">Scrapbook</a>
+      <a href="#letters" data-nav="letters">Letters</a>
+    </nav>
+    <div class="header-utilities"><button type="button" id="themeToggle" class="utility-btn" aria-label="Switch to dark mode" title="Toggle light or dark mode">☾ <span>Dark</span></button><button type="button" id="soundToggle" class="utility-btn" aria-label="Mute sounds" title="Mute or unmute sounds">♫ <span>Sound on</span></button></div>
+    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-controls="mobileNav" aria-expanded="false">☰</button>
+  </header>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
+    <a href="#home" data-nav="home">Home</a><a href="#studio" data-nav="studio">Photo booth</a><a href="#arcade" data-nav="arcade">Love arcade</a><a href="#scrapbook" data-nav="scrapbook">Scrapbook</a><a href="#letters" data-nav="letters">Letters</a>
+  </nav>
+  <main id="main">
+    <section data-page="home" class="page home-page" aria-labelledby="hero-title">
+      <div class="hero-doodles" aria-hidden="true"><span>✿</span><span>✧</span><span>♡</span></div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> DIGITAL DATE NIGHT, ANYTIME</div>
+          <h1 id="hero-title">hey, <em id="herNameHero">cutie</em><span class="hero-heart">♥</span><br> this little world<br> is <span class="underlined">ours.</span></h1>
+          <p class="hero-intro">A tiny corner of the internet for silly pictures, heartfelt notes, and all the little moments that make us <em>us</em>.</p>
+          <div class="hero-buttons"><a class="btn btn-hot" href="#studio">Step into our booth <span>↗</span></a><a class="btn btn-light" href="#letters">I left you a note ♡</a></div>
+          <div class="hero-signature">made with <span>♡</span> by <strong id="yourNameSignature">your favorite person</strong></div>
+        </div>
+        <div class="hero-art" aria-label="Our favorite pictures, love notes and polaroids">
+          <span class="art-spark spark-a" aria-hidden="true">✦</span><span class="art-spark spark-b" aria-hidden="true">✳</span>
+          <div class="art-sticker art-sticker-top">100%<br><small>US!</small></div>
+          <div class="art-note">you + me<br><span>= my favorite ♡</span></div>
+          <div class="art-polaroid polaroid-back"><div class="polaroid-picture pink-photo art-privacy-placeholder" aria-hidden="true">♡</div><span class="polaroid-caption">the little things ♡</span></div>
+          <div class="art-polaroid polaroid-front"><div class="polaroid-picture lilac-photo art-privacy-placeholder" aria-hidden="true">✿</div><span class="polaroid-caption">better together, always!</span></div>
+          <div class="art-pixelheart" aria-hidden="true">♥</div>
+          <div class="art-date">GOOD TIMES<br><span>ARE MADE TOGETHER</span></div>
+        </div>
+      </div>
+      <div class="little-banner"><span>✿</span> not just a website. a whole bunch of reasons to smile. <span>✿</span></div>
+      <div class="section-intro home-section-intro"><span class="micro-label">PICK YOUR HAPPY PLACE</span><h2>What shall we do <em>today?</em></h2><p>There's no right way to explore. Just follow the hearts.</p></div>
+      <div class="feature-grid">
+        <a href="#studio" class="feature-card feature-studio"><span class="feature-number">01 / SNAP</span><div class="feature-illustration" aria-hidden="true"><div class="tiny-strip"><span>♥</span><span>✧</span><span>☺</span></div><span class="tiny-lens">◉</span></div><h3>Strike a pose!</h3><p>Your very own photo booth, with cute strips, filters, and stickers.</p><span class="feature-link">Open the booth ↗</span></a>
+        <a href="#arcade" class="feature-card feature-arcade"><span class="feature-number">02 / PLAY</span><div class="feature-illustration" aria-hidden="true"><div class="pixel-console"><span>♥ ♥ ♥</span><small>START ♥</small></div></div><h3>Let's play, love.</h3><p>Fly our little dragon and discover how well you know us.</p><span class="feature-link">Play with me ↗</span></a>
+        <a href="#scrapbook" class="feature-card feature-scrap"><span class="feature-number">03 / KEEP</span><div class="feature-illustration" aria-hidden="true"><div class="tiny-book"><span>our</span><strong>story</strong><b>♡</b></div></div><h3>Little keepsakes.</h3><p>A scrapbook for the pictures worth holding on to.</p><span class="feature-link">Visit our memories ↗</span></a>
+        <a href="#letters" class="feature-card feature-letters"><span class="feature-number">04 / FEEL</span><div class="feature-illustration" aria-hidden="true"><div class="tiny-envelope"><span>♥</span></div></div><h3>Open when...</h3><p>A tiny letter for every kind of day. Yes, even the hard ones.</p><span class="feature-link">Read a letter ↗</span></a>
+      </div>
+    </section>
+
+    <section data-page="studio" class="page studio-page" hidden aria-labelledby="studio-heading">
+      <div class="page-heading"><span class="micro-label">✿ ROOM 01 / THE PHOTO BOOTH</span><h1 id="studio-heading">Say <em>cheeeese!</em> <span aria-hidden="true">📷</span></h1><p>Take four photos, make them cute, and take a little piece of today home.</p></div>
+      <div class="booth-layout">
+        <div class="camera-shell">
+          <div class="camera-shell-top"><span><i class="on-air"></i> LIVE CAMERA</span><span>LOVEBOOTH / 01</span></div>
+          <div class="camera-stage" id="cameraStage">
+            <video id="cameraVideo" autoplay muted playsinline aria-label="Live camera preview" hidden></video>
+            <div class="camera-placeholder" id="cameraPlaceholder"><div class="placeholder-camera">▣<span>♥</span></div><h3>Your cute face goes here!</h3><p>Switch on your camera, or upload 4 pictures instead.</p></div>
+            <div class="camera-countdown" id="cameraCountdown" hidden aria-live="assertive">3</div>
+            <span class="camera-corner corner-tl"></span><span class="camera-corner corner-tr"></span><span class="camera-corner corner-bl"></span><span class="camera-corner corner-br"></span>
+          </div>
+          <div class="camera-bottom"><div><strong>GOOD VIBES ONLY</strong><small id="cameraStatus" role="status">Camera is off</small></div><div class="cam-actions"><button type="button" class="btn btn-small btn-light" id="toggleCamera">Turn camera on</button><button type="button" class="icon-btn" id="flipCamera" title="Switch front/back camera" aria-label="Switch camera">⇄</button></div></div>
+        </div>
+        <div class="studio-sidebar">
+          <div class="panel studio-controls"><div class="panel-top"><span class="micro-label">MAKE IT YOURS</span><span>✦</span></div><h2>A little magic <em>before the flash.</em></h2>
+            <div class="control-grid"><label>Layout<select id="boothLayout"><option value="strip">Classic 4-photo strip</option><option value="grid">Square 2 × 2 collage</option></select></label><label>Filter<select id="boothFilter"><option value="natural">Natural glow</option><option value="rosy">Rosy cheeks</option><option value="vintage">Vintage film</option><option value="mono">Black & white</option><option value="dreamy">Dreamy lavender</option></select></label><label>Frame<select id="boothFrame"><option value="pink">Strawberry milk</option><option value="lilac">Lavender crush</option><option value="cream">Vanilla cream</option><option value="pixel">Pixel love</option></select></label><label>Stickers<select id="boothStickers"><option value="hearts">Little hearts ♡</option><option value="stars">Twinkly stars ✦</option><option value="bows">Cute bows 🎀</option><option value="none">No stickers</option></select></label><label>Countdown<select id="boothCountdown"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="0">No countdown</option></select></label><label>Photo mode<select id="captureMode"><option value="still">Classic photo 📷</option><option value="motion">Live moment ▶ + photo</option></select></label></div>
+            <label class="caption-control">A little caption<input type="text" id="boothCaption" maxlength="42" value="you + me = ♡" placeholder="Our kind of magic"></label>
+            <div class="booth-buttons"><button type="button" class="btn btn-hot" id="takePhotos" disabled>✦ Take 4 photos</button><button type="button" class="btn btn-outline" id="clearPhotos">↺ Start over</button></div>
+            <label class="upload-button" for="uploadPhotos">📁 No camera? Upload 4 photos instead <input type="file" id="uploadPhotos" accept="image/*" multiple></label>
+            <p class="control-hint">Camera needs HTTPS or localhost. Live moment records a short silent video beside your still photo when supported. Nothing uploads until you choose to save.</p>
+          </div>
+          <div class="panel snapshot-panel"><div class="panel-top"><span class="micro-label">YOUR FOUR MOMENTS</span><span id="shotCounter">0 / 4</span></div><div class="shot-grid" id="shotGrid"><div class="shot-slot"><span>01</span></div><div class="shot-slot"><span>02</span></div><div class="shot-slot"><span>03</span></div><div class="shot-slot"><span>04</span></div></div></div>
+        </div>
+      </div>
+      <div class="result-panel panel" id="resultPanel" hidden><div class="result-copy"><span class="micro-label">TA-DA! YOUR LITTLE KEEPSAKE</span><h2>Stop, we're <em>adorable.</em> ♡</h2><p>Download your still strip, play your live moments, or save them to your shared scrapbook. ♡</p><div class="result-actions"><button type="button" class="btn btn-hot" id="downloadStrip">↓ Download PNG</button><button type="button" class="btn btn-light" id="saveStrip">☁ Save to shared scrapbook</button><button type="button" class="btn btn-outline" id="previewMotion" hidden>▶ Play Live moment</button><button type="button" class="btn btn-outline" id="downloadMotion" hidden>↓ Download motion</button></div><p class="result-feedback" id="resultFeedback" role="status"></p></div><div class="result-image-wrap"><img id="stripOutput" alt="Your completed photo strip"></div></div>
+    </section>
+
+    <section data-page="arcade" class="page arcade-page" hidden aria-labelledby="arcade-heading">
+      <div class="page-heading"><span class="micro-label">♥ ROOM 02 / LOVE ARCADE</span><h1 id="arcade-heading">Ready, player <em>love?</em></h1><p>Two little games. Infinite bragging rights. Absolutely no pressure.</p></div>
+      <div class="arcade-grid"><article class="game-card dragon-card"><div class="game-card-header"><span class="pixel-tag">GAME 01</span><span>🐉 ✦ ♡</span></div><h2>Flappy Dragon</h2><p>Help our little dragon fly between dreamy candy castles. Tap, click, or press Space to flap!</p><div class="dragon-headline"><span>SCORE <strong id="dragonScore">0</strong></span><span>BEST <strong id="dragonBest">0</strong></span></div><canvas id="dragonCanvas" width="420" height="480" tabindex="0" aria-label="Flappy Dragon arcade game. Tap, click, or press Space to fly."></canvas><div class="game-footer"><button type="button" class="btn btn-hot" id="startDragon">🐉 Start flying</button><span class="game-message" id="dragonMessage" role="status">Collect little adventures ♡</span></div></article>
+      <article class="game-card game-quiz"><div class="game-card-header"><span class="pixel-tag">GAME 02</span><span>✦ ✦ ✦</span></div><h2>How well do you know <em>us?</em></h2><p>Write your own questions about your story — or try the sample ones.</p><div class="quiz-box"><div class="quiz-progress"><span id="quizProgress">QUESTION 01 / 04</span><div class="quiz-progress-track"><span id="quizBar"></span></div></div><h3 id="quizQuestion">Ready for a tiny love quiz?</h3><div class="quiz-options" id="quizOptions"><div class="quiz-empty">Spoiler: the real prize is spending time together. ♡</div></div><p id="quizFeedback" class="quiz-feedback" role="status"></p></div><div class="game-footer"><button type="button" class="btn btn-dark" id="quizNext">Start quiz ↗</button><button type="button" class="btn btn-outline" id="editQuiz">✎ Customize quiz</button><span class="game-message" id="quizScore">Made just for us ♡</span></div><p class="control-hint" id="quizSaveHint">Join your space to personalize its quiz for everyone in it.</p></article></div>
+      <div class="arcade-footer-note">✧ &nbsp; Every winner gets a heart. Every non-winner gets a heart too. &nbsp; ✧</div>
+    </section>
+
+    <section data-page="scrapbook" class="page scrapbook-page" hidden aria-labelledby="scrap-heading">
+      <div class="page-heading scrapbook-heading"><span class="micro-label">✿ ROOM 03 / OUR MEMORY BOOK</span><h1 id="scrap-heading">The little things <em>stay.</em></h1><p>Our favorite photos live here. New memories sync between us when we're signed in. ♡</p></div>
+      <section class="couple-cloud panel" id="cloudPanel" aria-labelledby="spaceHeaderName">
+        <div class="space-cloud-heading"><div><span class="micro-label">☁ PRIVATE SHARED SPACES</span><h2 id="spaceHeaderName">Our Little Space</h2><p id="cloudStatus" role="status">Create or join your private space. No email needed.</p></div><span class="space-lock-icon" aria-hidden="true">🔒</span></div>
+        <div id="spaceGate">
+          <div class="space-tabs"><button id="showJoinSpace" type="button" class="space-tab is-active">Join a space</button><button id="showCreateSpace" type="button" class="space-tab">Create a space</button></div>
+          <form id="spaceJoinForm" class="space-form">
+            <label>Space ID<input id="spaceJoinCode" required minlength="8" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="e.g. HEART567"></label>
+            <label>Shared password<input id="spaceJoinPassword" type="password" required minlength="10" maxlength="120" autocomplete="current-password" placeholder="Enter your space password"></label>
+            <button class="btn btn-hot" type="submit">Enter our space ♡</button>
+          </form>
+          <form id="spaceCreateForm" class="space-form" hidden>
+            <label>Space name<input id="spaceCreateName" required maxlength="64" placeholder="e.g. Our Cozy Universe"></label>
+            <label>Space type<select id="spaceCreateKind"><option value="couple">Couple — up to 6 devices</option><option value="group">Friend group — up to 12 devices</option></select></label>
+            <label>Shared password (at least 10 characters)<input id="spaceCreatePassword" type="password" required minlength="10" maxlength="120" autocomplete="new-password" placeholder="Create a strong shared password"></label>
+            <button class="btn btn-hot" type="submit">Create our little world ✦</button>
+          </form>
+          <p class="control-hint">One space ID + password for everyone you invite. Your device remembers its sign-in automatically; no daily login.</p>
+        </div>
+        <div class="space-connected" id="cloudActions" hidden>
+          <p><strong id="cloudWho"></strong> <span class="space-id-label" id="spaceCodeLabel"></span></p>
+          <select id="spaceSwitcher" aria-label="Switch between spaces" hidden></select>
+          <div class="space-actions"><button type="button" class="btn btn-light" id="copySpaceInvite">↗ Copy invite</button><button type="button" class="btn btn-light" id="joinAnotherSpace">＋ Another space</button><button type="button" class="btn btn-light" id="customizeSpace">✎ Customize</button><button type="button" class="btn btn-light" id="refreshCloud">↻ Sync</button><button type="button" class="btn btn-outline" id="cloudLogout">Sign out on this device</button></div>
+        </div>
+      </section>
+      <div class="streak-banner panel"><span class="streak-flame">🔥</span><div><span class="micro-label">OUR PHOTOBOOTH STREAK</span><strong id="streakCount">—</strong><p id="streakMessage">Join a space, then save a photobooth strip each day to grow your shared streak.</p></div><span class="streak-heart">♡</span></div>
+      <div class="featured-gallery panel" id="featuredGallery" hidden><div class="wall-heading"><h2>Some of <em>our favorite moments</em> ♡</h2><span class="micro-label">PRIVATE TO THIS SPACE</span></div><div class="featured-grid" id="featuredGrid"></div><p class="control-hint">Only space members can view these cloud images. Photos are not bundled into public website files.</p></div>
+      <div class="scrapbook-layout"><div class="memory-add panel"><div class="panel-top"><span class="micro-label">ADD A LITTLE MEMORY</span><span>✳</span></div><h2>Let's make <em>a page.</em></h2><form id="memoryForm"><label>Picture<input id="memoryPhoto" type="file" accept="image/*" required></label><label>What should we call this memory?<input id="memoryTitle" maxlength="85" type="text" required placeholder="e.g. Our favorite little afternoon"></label><label>When was it? <span class="muted">(optional)</span><input id="memoryDate" type="date"></label><button class="btn btn-hot" type="submit">♡ Add to our scrapbook</button><p id="memoryFormStatus" role="status" class="control-hint"></p></form><div class="privacy-sticker">🔒 Your choice <small>Your uploads are private and visible only to people in this space. Join or create a space before saving.</small></div></div>
+      <div class="memory-wall"><div class="wall-heading"><h2>Our <em>shared gallery</em> <span id="memoryCount">(0)</span></h2><span class="micro-label">EVERY PICTURE HAS A STORY</span></div><div class="memory-grid" id="memoryGrid"><div class="memory-empty"><div class="empty-doodle">♡<span>✿</span></div><h3>Waiting for our first memory...</h3><p>Add your favorite photo or save one from the photobooth.</p><a href="#studio" class="text-link">Make a photostrip first ↗</a></div></div></div></div>
+    </section>
+
+    <section data-page="letters" class="page letters-page" hidden aria-labelledby="letters-heading">
+      <div class="page-heading"><span class="micro-label">💌 ROOM 04 / JUST IN CASE YOU NEED IT</span><h1 id="letters-heading">Open when <em>you need me.</em></h1><p>Little pockets of love for every kind of day. Pick the one that feels right.</p></div>
+      <div class="letters-intro"><span>✉</span><p>Sometimes the right words arrive in a tiny envelope. Go ahead, this one's yours.</p><span>✧</span></div>
+      <div class="letter-grid" id="letterGrid"></div>
+      <div class="letter-signoff">sealed with so much love <span>♡</span></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div><span class="wordmark footer-wordmark">♥ lovebooth<span class="wordmark-star">✳</span></span><p>a little home for all our favorite moments.</p></div><div class="footer-note">handmade with ♡ and probably too many hearts. <span id="footerYear"></span></div><a href="#home" class="to-top">↑ Back to the top</a></footer>
+  <dialog id="letterDialog" class="love-dialog" aria-labelledby="dialogTitle"><button type="button" class="dialog-close" id="letterClose" aria-label="Close letter">×</button><div class="dialog-icon">💌</div><span class="micro-label">OPENED WITH LOVE</span><h2 id="dialogTitle">For you</h2><p id="dialogBody"></p><span class="dialog-signature" id="dialogSignature">Always, me ♡</span></dialog>
+  <dialog id="gameDialog" class="game-dialog" aria-labelledby="gameDialogTitle"><button type="button" class="dialog-close" id="gameDialogClose" aria-label="Close">×</button><div class="game-dialog-heart">♥</div><h2 id="gameDialogTitle">You won my heart!</h2><p id="gameDialogBody">It was always yours anyway.</p><button type="button" class="btn btn-hot" id="gameDialogOkay">Keep this heart ♡</button></dialog>
+  <dialog id="motionDialog" class="love-dialog motion-dialog" aria-labelledby="motionTitle"><button type="button" class="dialog-close" id="motionClose" aria-label="Close live moment">×</button><h2 id="motionTitle">A moment <em>in motion ♡</em></h2><video id="motionPlayer" playsinline controls preload="metadata"></video><p>A little moving memory, captured beside the still photo.</p></dialog>
+  <dialog id="quizEditDialog" class="love-dialog quiz-editor" aria-labelledby="quizEditTitle"><button class="dialog-close" id="quizEditClose" aria-label="Close quiz editor">×</button><h2 id="quizEditTitle">Make it <em>our quiz.</em></h2><p>Add questions, 3 answers, and pick the correct one. Changes sync privately for everyone in your current space.</p><div id="quizEditRows"></div><div class="quiz-edit-actions"><button type="button" class="btn btn-light" id="addQuizQuestion">＋ Question</button><button type="button" class="btn btn-hot" id="saveQuizQuestions">♡ Save our quiz</button></div><p id="quizEditStatus" role="status"></p></dialog>
+  <dialog id="photoDialog" class="love-dialog memory-photo-dialog" aria-labelledby="photoDialogTitle"><button class="dialog-close" id="photoDialogClose" aria-label="Close photo">×</button><h2 id="photoDialogTitle">Our little moment ♡</h2><img id="photoDialogImage" alt="Enlarged scrapbook photo"></dialog>
+  <dialog id="spaceSettingsDialog" class="love-dialog space-settings-dialog" aria-labelledby="spaceSettingsTitle">
+    <button type="button" id="spaceSettingsClose" class="dialog-close" aria-label="Close space customization">×</button>
+    <h2 id="spaceSettingsTitle">Make this space <em>yours ♡</em></h2>
+    <p class="control-hint">Only members of this space can see your messages and preferences. Changes sync across devices.</p>
+    <form id="spaceSettingsForm" class="space-settings-form">
+      <label>Who is this website for?<input type="text" id="spaceHerName" maxlength="45" placeholder="e.g. Sunshine"></label>
+      <label>Signed by<input type="text" id="spaceYourName" maxlength="45" placeholder="e.g. Your favorite human"></label>
+      <label>Default photo layout<select id="spaceDefaultLayout"><option value="strip">4-photo strip</option><option value="grid">2 × 2 collage</option></select></label>
+      <label>Default photo filter<select id="spaceDefaultFilter"><option value="natural">Natural glow</option><option value="rosy">Rosy cheeks</option><option value="vintage">Vintage film</option><option value="mono">Black & white</option><option value="dreamy">Dreamy lavender</option></select></label>
+      <label>Default stickers<select id="spaceDefaultStickers"><option value="hearts">Little hearts</option><option value="stars">Twinkly stars</option><option value="bows">Cute bows</option><option value="none">None</option></select></label>
+      <label>Default countdown<select id="spaceDefaultCountdown"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="0">No countdown</option></select></label>
+      <label>Default photobooth frame<select id="spaceDefaultFrame"><option value="pink">Strawberry milk</option><option value="lilac">Lavender crush</option><option value="cream">Vanilla cream</option><option value="pixel">Pixel love</option></select></label>
+      <label>Default booth caption<input type="text" id="spaceDefaultCaption" maxlength="42" placeholder="you + me = ♡"></label>
+      <h3>Our secret letters</h3><p class="control-hint">Edit the letter text to make it your own. These messages are not in GitHub.</p>
+      <div id="spaceLetterFields" class="space-letter-fields"></div>
+      <button class="btn btn-hot" type="submit">♡ Save this space</button>
+      <p class="control-hint" id="spaceSettingsStatus" role="status"></p>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
