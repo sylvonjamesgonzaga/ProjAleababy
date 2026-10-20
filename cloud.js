@@ -98,12 +98,31 @@
       if(error)throw error;
       await api.readSettings();return true;
     },
+    async saveMusicLinks(links){
+      if(!api.space||!api.user)throw new Error('Join a private space to save its soundtrack.');
+      if(!Array.isArray(links)||links.length>8)throw new Error('Your soundtrack can save up to 8 Spotify links.');
+      const cleaned=links.map(item=>({
+        type:String(item?.type||''),id:String(item?.id||''),label:String(item?.label||'').slice(0,48)
+      }));
+      if(cleaned.some(item=>!['track','album','playlist'].includes(item.type)||!/^[A-Za-z0-9]{22}$/.test(item.id)))
+        throw new Error('Only Spotify track, album, and playlist links are supported.');
+      const selected=api.space.id;
+      const prefs={...(api.settings?.booth_preferences||{}),music_links:cleaned};
+      const {error}=await client.from('space_settings').update({
+        booth_preferences:prefs,updated_at:new Date().toISOString()
+      }).eq('space_id',selected);
+      if(error)throw error;
+      if(api.space?.id===selected)await api.readSettings();
+      return true;
+    },
     async saveSettings(settings){
       if(!api.space)throw new Error('Join your space first.');
       const payload={
         her_name:String(settings.her_name||'').slice(0,45),your_name:String(settings.your_name||'').slice(0,45),
         letters:Array.isArray(settings.letters)?settings.letters:[],
-        booth_preferences:settings.booth_preferences||{},updated_at:new Date().toISOString()
+        booth_preferences:{...(settings.booth_preferences||{}),
+          music_links:Array.isArray(api.settings?.booth_preferences?.music_links)
+            ?api.settings.booth_preferences.music_links:[]},updated_at:new Date().toISOString()
       };
       const {error}=await client.from('space_settings').update(payload).eq('space_id',api.space.id);
       if(error)throw error;

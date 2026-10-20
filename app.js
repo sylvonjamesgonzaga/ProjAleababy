@@ -59,7 +59,7 @@ $('#themeToggle').addEventListener('click',()=>{darkMode=!darkMode;localStorage.
 $('#soundToggle').addEventListener('click',()=>{muted=!muted;localStorage.setItem('lovebooth-muted',muted?'yes':'no');syncSound();if(!muted)sound('point');});
 syncTheme();syncSound();
 function navigate() {
-  const pages = ['home', 'studio', 'arcade', 'scrapbook', 'letters'];
+  const pages = ['home', 'studio', 'arcade', 'scrapbook', 'letters', 'music'];
   const name = pages.includes(location.hash.substring(1)) ? location.hash.substring(1) : 'home';
   $$('.page').forEach(el => { el.hidden = el.dataset.page !== name; });
   $$('[data-nav]').forEach(el => {
