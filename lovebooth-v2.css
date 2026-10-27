@@ -10,6 +10,10 @@ html[data-accent="peach"]{--pink:#ffc3a8;--pink-dark:#af4737;--pink-pale:#fff0e5
 html[data-theme="dark"][data-accent="lavender"]{--brand-accent:#d6b3ff}
 html[data-theme="dark"][data-accent="peach"]{--brand-accent:#ffc4af}
 .top-ribbon,.btn-hot{background:var(--pink-dark);border-color:var(--pink-dark)}
+html[data-theme="dark"] .btn-hot{color:#fff}
+.studio-controls label,.memory-add label,.space-form label,.space-settings-form label{font-size:12px;color:#67455a}
+html:not([data-theme="dark"]) .control-hint{color:#695061;font-size:12px}
+html[data-theme="dark"] .feature-card p,html[data-theme="dark"] .page-heading p{color:#efdae8}
 .mark-heart,.hero-heart,.tour-inline,.feature-link,.text-link{color:var(--brand-accent)}
 .eyebrow,.micro-label,.feature-number{color:var(--brand-accent)}
 .site-nav a:hover,.site-nav a.is-active,.mobile-nav a.is-active{background:var(--pink-pale);color:var(--pink-dark)}
