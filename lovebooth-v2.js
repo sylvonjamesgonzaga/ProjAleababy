@@ -209,67 +209,133 @@
   $('#customizeSpace')?.addEventListener('click',()=>showSettingsTab('personal'));
   showSettingsTab('personal');
 
-  /* Seven clear steps for a first-time visitor, with skip/replay/feature links. */
+  /* Feature-anchored tour: actual on-page controls get a live spotlight.
+     Uses the existing hash router; users can click the highlighted target. */
   const steps = [
-    {icon:'♡',title:'Welcome to your little world!',body:'LoveBooth is a private place for a couple or friend group. Explore the photobooth, games, scrapbook, love letters and music together.',page:'#home'},
-    {icon:'🔒',title:'Start with a private space',body:'Open Scrapbook, choose Create a space and set a strong shared password. Give your partner the invite ID and password separately. Already invited? Use Join a space. Your device stays signed in.',page:'#scrapbook'},
-    {icon:'📷',title:'Make a photo strip',body:'In Photo booth, allow the camera or upload four pictures. Choose a filter, stickers and a frame. Download your strip or save a compressed copy privately to your shared space.',page:'#studio'},
-    {icon:'🐉',title:'Play the love arcade',body:'Play Flappy Dragon or challenge each other with a custom quiz. Edit quiz questions after joining a space, and watch a tiny celebration when you finish.',page:'#arcade'},
-    {icon:'📖',title:'Keep your favorite moments',body:'Scrapbook holds your private photo gallery and a shared photobooth streak. Tap + Add a memory to upload a compressed photo. On Home, tap either Polaroid to add your own cover picture.',page:'#scrapbook'},
-    {icon:'💌',title:'Open a letter together',body:'Find little love letters for different moods. Members can change the recipient name, message and photobooth defaults under Scrapbook → Customize.',page:'#letters'},
-    {icon:'♫',title:'Add your soundtrack',body:'Music lets your space save Spotify links and play local files on your device. Use the moon/sun for dark or light mode and ✿ for blush, lavender or peach. Sound effects play only after interactions.',page:'#music'}
+    {icon:'♡', title:'Welcome to LoveBooth!', body:'This is your private little world for photos, memories, play, letters and music. We’ll show you where everything lives.', page:'#home', target:'.hero-copy'},
+    {icon:'📸', title:'Your very own Polaroids', body:'Tap either Polaroid to choose your picture. When you’re inside a private space, the photo is compressed and saved privately for your partner to see.', page:'#home', target:'.cover-polaroid[data-cover-slot="right"]'},
+    {icon:'🔒', title:'First, make your private space', body:'Create a space with a strong shared password, or join using the eight-character ID and password from your partner. Only members can see the shared memories.', page:'#scrapbook', target:'#spaceGate', fallback:'#cloudPanel'},
+    {icon:'📷', title:'Switch on the photo booth', body:'Tap Turn camera on, allow browser access, then take four pictures. You can also upload photos, pick a frame, and download your finished strip.', page:'#studio', target:'#toggleCamera'},
+    {icon:'🐉', title:'Two little games!', body:'Play Flappy Dragon or test how well you know each other. Members can create their own quiz questions.', page:'#arcade', target:'.dragon-card .game-card-header', fallback:'#arcade-heading'},
+    {icon:'📖', title:'Your shared scrapbook', body:'Uploaded memories and saved photo strips appear in this private gallery. Your daily photobooth streak is tracked here too.', page:'#scrapbook', target:'#memoryGrid'},
+    {icon:'✦', title:'Add your first memory', body:'Use + Add a memory, choose a photo and a title, and save it. Images are compressed before upload to help conserve shared storage.', page:'#scrapbook', target:'#jumpAddMemory'},
+    {icon:'🎨', title:'Make everything yours', body:'Members can use Customize to edit names, photobooth defaults and private love letters. The settings are organized into three easy tabs.', page:'#scrapbook', target:'#customizeSpace', fallback:'#cloudPanel'},
+    {icon:'💌', title:'Letters for every kind of day', body:'Open a little letter when you need a boost, a hug, or a reminder that someone cares about you.', page:'#letters', target:'.letters-intro', fallback:'#letters-heading'},
+    {icon:'♫', title:'Our little soundtrack', body:'Add Spotify favorites to the shared music list, or play a local song on your device. The music controls stay available while exploring.', page:'#music', target:'#musicAddForm', fallback:'#music-heading'},
+    {icon:'☀', title:'The look is yours!', body:'Use this toggle for light or dark mode. Choose Strawberry Blush, Lavender or Peach with the ✿ palette control. You can replay this tour anytime from the ? button.', page:'#home', target:'#themeToggle'}
   ];
   const tour = $('#tourDialog');
-  let currentStep = 0;
-  function renderTour() {
-    const step = steps[currentStep];
-    $('#tourIcon').textContent = step.icon;
-    $('#tourTitle').textContent = step.title;
-    $('#tourDescription').textContent = step.body;
-    $('#tourProgress').textContent = 'Step ' + (currentStep+1) + ' of ' + steps.length;
-    $('#tourPrev').disabled = currentStep===0;
-    $('#tourNext').textContent = currentStep===steps.length-1 ? 'Finish tour ♡' : 'Next →';
-    $('#tourTry').textContent = currentStep===0?'Start exploring ↗':'Visit ' + step.page.substring(1) + ' ↗';
-    const dots = $('#tourDots');
+  const focusRing = document.createElement('div');
+  focusRing.id = 'tourFocusRing';
+  focusRing.className = 'tour-focus-ring';
+  focusRing.hidden = true;
+  focusRing.setAttribute('aria-hidden','true');
+  document.body.append(focusRing);
+  let currentStep = 0, tourActive = false, positionRaf=0;
+
+  function getVisibleTarget(step) {
+    const visible = selector => {
+      const el = selector && $(selector);
+      return el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' ? el : null;
+    };
+    return visible(step.target) || visible(step.fallback) || visible(step.page.replace('#','[data-page="')+'"]');
+  }
+  function positionTour() {
+    if(!tourActive)return;
+    const target=getVisibleTarget(steps[currentStep]);
+    const w=window.innerWidth,h=window.innerHeight;
+    if(!target){
+      focusRing.hidden=true;
+      tour.style.left='max(12px,calc((100vw - 420px) / 2))';
+      tour.style.top='auto';
+      tour.style.bottom='16px';
+      return;
+    }
+    const rect=target.getBoundingClientRect(), margin=7;
+    const left=Math.max(7,Math.min(w-14,rect.left-margin));
+    const top=Math.max(7,Math.min(h-14,rect.top-margin));
+    const right=Math.max(left+7,Math.min(w-7,rect.right+margin));
+    const bottom=Math.max(top+7,Math.min(h-7,rect.bottom+margin));
+    Object.assign(focusRing.style,{left:left+'px',top:top+'px',width:(right-left)+'px',height:(bottom-top)+'px'});
+    focusRing.hidden=false;
+    const cardW=Math.min(420,w-24),cardH=tour.offsetHeight||300;
+    const preferBelow=bottom + cardH + 23 <= h;
+    const preferAbove=top - cardH - 23 >= 0;
+    const y=preferBelow ? bottom + 15 : preferAbove ? top - cardH - 15 : h-cardH-12;
+    let x = Math.max(12,Math.min(w-cardW-12,left + ((right-left)-cardW)/2));
+    if(w>920) {
+      if(right+cardW+22<w) {x=right+14;Object.assign(tour.style,{top:Math.max(12,Math.min(h-cardH-12,top))+'px'});}
+      else if(left-cardW-22>0){x=left-cardW-14;Object.assign(tour.style,{top:Math.max(12,Math.min(h-cardH-12,top))+'px'});}
+      else tour.style.top=Math.max(12,y)+'px';
+    } else tour.style.top=Math.max(12,y)+'px';
+    tour.style.left=x+'px';
+    tour.style.bottom='auto';
+  }
+  function queueTourPosition(){
+    if(!tourActive)return;
+    cancelAnimationFrame(positionRaf);
+    positionRaf=requestAnimationFrame(positionTour);
+  }
+  function moveToStep() {
+    if(!tourActive)return;
+    const step=steps[currentStep];
+    $('#tourIcon').textContent=step.icon;
+    $('#tourTitle').textContent=step.title;
+    $('#tourDescription').textContent=step.body;
+    $('#tourProgress').textContent='Step '+(currentStep+1)+' of '+steps.length;
+    $('#tourPrev').disabled=currentStep===0;
+    $('#tourNext').textContent=currentStep===steps.length-1?'Finish tour ♡':'Next →';
+    $('#tourTry').textContent=currentStep===0?'Explore LoveBooth ↗':'Try this feature ↗';
+    const dots=$('#tourDots');
     dots.replaceChildren();
-    steps.forEach((unused,index) => {
-      const dot = document.createElement('span');
-      if (index===currentStep) dot.setAttribute('aria-current','step');
-      dots.append(dot);
-    });
+    steps.forEach((unused,i)=>{const dot=document.createElement('span');if(i===currentStep)dot.setAttribute('aria-current','step');dots.append(dot);});
+    focusRing.hidden=true;
+    if(location.hash!==step.page) location.hash=step.page;
+    // Wait for the existing hash router to reveal the requested feature page.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(!tourActive)return;
+      const el=getVisibleTarget(step);
+      if(el)el.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
+      queueTourPosition();
+      setTimeout(queueTourPosition,100);
+    }));
   }
-  function endTour() {
-    safeStorage.set('lovebooth-tour-seen-v2','yes');
-    if (tour?.open) tour.close();
+  function endTour(){
+    if(!tourActive)return;
+    tourActive=false;
+    safeStorage.set('lovebooth-tour-seen-v3','yes');
+    focusRing.hidden=true;
+    tour.hidden=true;
+    document.body.classList.remove('tour-is-open');
+    cancelAnimationFrame(positionRaf);
   }
-  function startTour(step=0) {
-    if (!tour || tour.open) return;
-    currentStep = step;
-    renderTour();
-    $('#mobileNav').hidden = true;
+  function startTour(index=0){
+    if(tourActive || !tour)return;
+    currentStep=index;
+    tourActive=true;
+    tour.hidden=false;
+    document.body.classList.add('tour-is-open');
+    const mobileNav=$('#mobileNav');
+    if(mobileNav)mobileNav.hidden=true;
     $('#menuToggle')?.setAttribute('aria-expanded','false');
-    tour.showModal();
-    $('#tourNext').focus();
+    moveToStep();
+    $('#tourNext')?.focus({preventScroll:true});
   }
-  $('#tourPrev')?.addEventListener('click',()=>{if(currentStep>0){currentStep--;renderTour();}});
-  $('#tourNext')?.addEventListener('click',()=>{
-    if(currentStep>=steps.length-1) {endTour();return;}
-    currentStep++;renderTour();
-  });
+  $('#tourPrev')?.addEventListener('click',()=>{if(currentStep>0){currentStep--;moveToStep();}});
+  $('#tourNext')?.addEventListener('click',()=>{if(currentStep>=steps.length-1){endTour();return;}currentStep++;moveToStep();});
   $('#tourTry')?.addEventListener('click',()=>{
-    const href = steps[currentStep].page;
+    const step=steps[currentStep];
     endTour();
-    window.location.hash = href;
+    if(location.hash!==step.page)location.hash=step.page;
+    requestAnimationFrame(()=>{const el=$(step.target)||$(step.fallback);el?.focus?.({preventScroll:true});});
   });
-  $('#tourSkip')?.addEventListener('click',endTour);
-  $('#tourClose')?.addEventListener('click',endTour);
-  tour?.addEventListener('close',()=>safeStorage.set('lovebooth-tour-seen-v2','yes'));
-  ['tourOpen','mobileTourOpen','tourStartHome'].forEach(id =>
-    $('#' + id)?.addEventListener('click',()=>startTour())
-  );
-  if (!safeStorage.get('lovebooth-tour-seen-v2')) {
-    requestAnimationFrame(() => {
-      if (!tour.open && !document.querySelector('dialog[open]')) startTour();
-    });
+  ['tourClose','tourSkip'].forEach(id=>$('#'+id)?.addEventListener('click',endTour));
+  ['tourOpen','mobileTourOpen','tourStartHome'].forEach(id=>$('#'+id)?.addEventListener('click',()=>startTour()));
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&tourActive){event.preventDefault();endTour();}});
+  window.addEventListener('resize',queueTourPosition,{passive:true});
+  window.addEventListener('scroll',queueTourPosition,{passive:true});
+  window.addEventListener('hashchange',()=>{if(tourActive){setTimeout(queueTourPosition,50);}});
+  if(!safeStorage.get('lovebooth-tour-seen-v3')) {
+    requestAnimationFrame(()=>{if(!tourActive)startTour();});
   }
 })();
