@@ -78,7 +78,7 @@
             <div class="camera-countdown" id="cameraCountdown" hidden aria-live="assertive">3</div>
             <span class="camera-corner corner-tl"></span><span class="camera-corner corner-tr"></span><span class="camera-corner corner-bl"></span><span class="camera-corner corner-br"></span>
           </div>
-          <div class="camera-bottom"><div><strong>GOOD VIBES ONLY</strong><small id="cameraStatus" role="status">Camera is off</small></div><div class="cam-actions"><button type="button" class="btn btn-small btn-light" id="toggleCamera">Turn camera on</button><button type="button" class="icon-btn" id="flipCamera" title="Switch front/back camera" aria-label="Switch camera">⇄</button></div></div>
+          <div class="camera-bottom"><div><strong>GOOD VIBES ONLY</strong><small id="cameraStatus" role="status">Camera is off</small></div><div class="cam-actions"><button type="button" class="btn btn-small btn-light" id="toggleCamera">Turn camera on</button><button type="button" class="icon-btn" id="flipCamera" title="Switch front/back camera" aria-label="Switch camera">⇄</button></div></div><p id="cameraHelp" class="camera-help" role="alert" hidden></p>
         </div>
         <div class="studio-sidebar">
           <div class="panel studio-controls"><div class="panel-top"><span class="micro-label">MAKE IT YOURS</span><span>✦</span></div><h2>A little magic <em>before the flash.</em></h2>
@@ -245,7 +245,7 @@
     </form>
   </dialog>
   <input type="file" id="coverPhotoInput" accept="image/*" hidden aria-label="Choose a photo for your cover Polaroid">
-  <dialog id="tourDialog" class="love-dialog tour-dialog" aria-labelledby="tourTitle" aria-describedby="tourDescription">
+  <div id="tourDialog" class="love-dialog tour-dialog tour-spot-card" role="dialog" aria-labelledby="tourTitle" aria-describedby="tourDescription" hidden>
     <button type="button" class="dialog-close" id="tourClose" aria-label="Close guided tour">×</button>
     <span class="tour-kicker">✦ YOUR LITTLE LOVEBOOTH GUIDE</span>
     <div class="tour-illustration" id="tourIcon" aria-hidden="true">♡</div>
@@ -255,7 +255,7 @@
     <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
     <div class="tour-actions"><button type="button" class="btn btn-outline" id="tourPrev">← Back</button><button type="button" class="btn btn-hot" id="tourNext">Next →</button></div>
     <div class="tour-secondary"><button type="button" id="tourTry" class="text-link">Try this feature ↗</button><button type="button" id="tourSkip" class="text-link">Skip tour</button></div>
-  </dialog>
+  </div>
   <div id="loveConfetti" class="love-confetti" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
