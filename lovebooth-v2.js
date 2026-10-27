@@ -89,12 +89,14 @@
         image.alt = slot === 'left' ? 'First shared cover memory' : 'Second shared cover memory';
         image.hidden = false;
         placeholder.hidden = true;
+        button.classList.add('has-cover');
         button.setAttribute('aria-label','Change ' + (slot==='left'?'first':'second') + ' private cover photo');
       } else {
         image.removeAttribute('src');
         image.alt = '';
         image.hidden = true;
         placeholder.hidden = false;
+        button.classList.remove('has-cover');
         button.setAttribute('aria-label','Add ' + (slot==='left'?'first':'second') + ' private cover photo');
       }
     }
@@ -121,6 +123,7 @@
       toastMessage('Join your private space before saving photos.'); return;
     }
     const target = polaroids.find(button => button.dataset.coverSlot === slot);
+    const selectedSpaceId = cloud().space.id;
     uploading = true;
     polaroids.forEach(button => {button.disabled=true;button.setAttribute('aria-busy','true');});
     toastMessage('Compressing and saving your private cover photo…');
@@ -128,6 +131,7 @@
       if (typeof window.optimizePhotoForCloud !== 'function') throw new Error('Photo compression is not available.');
       const compressed = await window.optimizePhotoForCloud(file);
       if (compressed.size > 1024*1024) throw new Error('Photo exceeds the 1 MB upload limit.');
+      if (cloud()?.space?.id !== selectedSpaceId) throw new Error('Your active space changed. Please select the photo again.');
       // The existing Edge Function checks membership, file size and storage quota.
       await cloud().save({title:coverTitles[slot],kind:'memory',date:'',image:compressed});
       showCovers();
