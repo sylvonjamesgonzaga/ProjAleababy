@@ -81,7 +81,7 @@ $('#menuToggle').addEventListener('click', () => {
 });
 window.addEventListener('hashchange', navigate);
 window.addEventListener('resize', () => {
-  if (window.innerWidth > 820) {
+  if (window.innerWidth > 1020) {
     $('#mobileNav').hidden = true;
     $('#menuToggle').setAttribute('aria-expanded', 'false');
   }
@@ -449,9 +449,9 @@ async function renderMemories() {
   if (!items.length) {
     const empty = document.createElement('div'); empty.className = 'memory-empty';
     const doodle = document.createElement('div'); doodle.className = 'empty-doodle'; doodle.textContent = '♡ ✿';
-    const title = document.createElement('h3'); title.textContent = 'Waiting for our first memory...';
-    const p = document.createElement('p'); p.textContent = 'Add your favorite photo or save one from the photobooth.';
-    const link = document.createElement('a'); link.href = '#studio'; link.className = 'text-link'; link.textContent = 'Make a photostrip first ↗';
+    const title = document.createElement('h3'); title.textContent = 'Your first memory goes here ♡';
+    const p = document.createElement('p'); p.textContent = 'No photos in this space yet. Start your story with a favorite picture, or save a photobooth strip. Your photos stay private to this space.';
+    const link = document.createElement('a'); link.href = '#studio'; link.className = 'text-link'; link.textContent = 'Try the photo booth ↗';
     empty.append(doodle, title, p, link); grid.append(empty); return;
   }
   items.forEach(record => {
@@ -535,7 +535,7 @@ $('#memoryForm').addEventListener('submit', async event => {
     if (!window.LoveCloud?.space) throw new Error('Create or join a private space first.');
     const blob=await optimizePhotoForCloud(file);
     await window.LoveCloud.save({title,date:$('#memoryDate').value,kind:'memory',image:blob});
-    event.target.reset();safeText(status,'Saved privately to this space! ♡');
+    event.target.reset();safeText(status,'Saved privately to this space! ♡');window.dispatchEvent(new CustomEvent('lovebooth:celebrate',{detail:{kind:'memory'}}));
   }catch(error){console.error(error);safeText(status,error.message||'Could not save. Please retry.');}
   finally { button.disabled = false; }
 });
@@ -553,7 +553,7 @@ $('#saveStrip').addEventListener('click', async () => {
     } else {
       throw new Error('Create or join a space to share this strip. You can still download the PNG.');
     }
-    sound('win');toast('Your photo strip is in your private scrapbook!');
+    sound('win');toast('Your photo strip is in your private scrapbook!');window.dispatchEvent(new CustomEvent('lovebooth:celebrate',{detail:{kind:'photo'}}));
   } catch (error) {console.error(error);safeText($('#resultFeedback'),error.message);toast(error.message);}
   finally { btn.disabled = false; }
 });
@@ -682,7 +682,7 @@ $('#quizNext').addEventListener('click', () => {
   if (quizFinished) { quizFinished = false; quizIndex = -1; quizScore = 0; }
   quizIndex++;
   if (quizIndex >= quizQuestions.length) {
-    quizFinished = true; sound('win');
+    quizFinished = true; sound('win');window.dispatchEvent(new CustomEvent('lovebooth:celebrate',{detail:{kind:'quiz'}}));
     $('#quizBar').style.width = '100%';
     safeText($('#quizProgress'), 'GAME COMPLETE');
     safeText($('#quizQuestion'), `${quizScore} / ${quizQuestions.length} — a perfect little adventure! ♡`);
