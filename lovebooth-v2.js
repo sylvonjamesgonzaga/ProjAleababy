@@ -231,7 +231,9 @@
   focusRing.hidden = true;
   focusRing.setAttribute('aria-hidden','true');
   document.body.append(focusRing);
-  let currentStep = 0, tourActive = false, positionRaf=0;
+  const FIRST_VISIT_TOUR_DELAY_MS = 10_000;
+  const TOUR_SEEN_KEY = 'lovebooth-tour-seen-v3';
+  let currentStep = 0, tourActive = false, positionRaf=0, introTimer=null;
 
   function getVisibleTarget(step) {
     const visible = selector => {
@@ -303,7 +305,7 @@
   function endTour(){
     if(!tourActive)return;
     tourActive=false;
-    safeStorage.set('lovebooth-tour-seen-v3','yes');
+    safeStorage.set(TOUR_SEEN_KEY,'yes');
     focusRing.hidden=true;
     tour.hidden=true;
     document.body.classList.remove('tour-is-open');
@@ -311,6 +313,8 @@
   }
   function startTour(index=0){
     if(tourActive || !tour)return;
+    // Starting the tour manually cancels its scheduled automatic introduction.
+    if(introTimer!==null){clearTimeout(introTimer);introTimer=null;}
     currentStep=index;
     tourActive=true;
     tour.hidden=false;
@@ -335,7 +339,19 @@
   window.addEventListener('resize',queueTourPosition,{passive:true});
   window.addEventListener('scroll',queueTourPosition,{passive:true});
   window.addEventListener('hashchange',()=>{if(tourActive){setTimeout(queueTourPosition,50);}});
-  if(!safeStorage.get('lovebooth-tour-seen-v3')) {
-    requestAnimationFrame(()=>{if(!tourActive)startTour();});
+  // New visitors get time to explore before their optional guided introduction.
+  // Never show it again after Skip/Close/Finish, and don't interrupt open dialogs.
+  function scheduleFirstVisitTour() {
+    if(safeStorage.get(TOUR_SEEN_KEY) || tourActive || introTimer!==null)return;
+    introTimer=setTimeout(()=>{
+      introTimer=null;
+      if(safeStorage.get(TOUR_SEEN_KEY) || tourActive || document.hidden)return;
+      if(document.querySelector('dialog[open]'))return;
+      startTour();
+    },FIRST_VISIT_TOUR_DELAY_MS);
   }
+  scheduleFirstVisitTour();
+  window.addEventListener('pagehide',()=>{
+    if(introTimer!==null){clearTimeout(introTimer);introTimer=null;}
+  });
 })();
