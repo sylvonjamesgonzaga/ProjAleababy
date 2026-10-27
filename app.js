@@ -81,7 +81,7 @@ $('#menuToggle').addEventListener('click', () => {
 });
 window.addEventListener('hashchange', navigate);
 window.addEventListener('resize', () => {
-  if (window.innerWidth > 820) {
+  if (window.innerWidth > 1020) {
     $('#mobileNav').hidden = true;
     $('#menuToggle').setAttribute('aria-expanded', 'false');
   }
@@ -114,56 +114,128 @@ const frameStyles = {
 function currentFilters() { return filterCss[$('#boothFilter').value] || 'none'; }
 function updateCameraAppearance() { video.style.filter = currentFilters(); }
 $('#boothFilter').addEventListener('change', updateCameraAppearance);
-function refreshCameraControls() {
-  const running = Boolean(cameraStream);
-  safeText($('#cameraStatus'), shooting ? 'Taking your pictures! ♡' : running ? 'Camera is ready. Smile!' : 'Camera is off');
-  $('#toggleCamera').textContent = running ? 'Turn camera off' : 'Turn camera on';
-  $('#takePhotos').disabled = !running || shooting || shotData.length >= 4;
-  $('#flipCamera').disabled = shooting;
-}
-function stopCamera() {
-  if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
-  cameraStream = null;
-  video.pause();
-  video.srcObject = null;
-  video.hidden = true;
-  $('#cameraPlaceholder').hidden = false;
+/* Robust camera lifecycle: permissions, fallback devices, and navigation races. */
+let cameraRequestSerial = 0;
+let cameraPending = false;
+let cameraNote = '';
+function cameraStatus(message) {
+  cameraNote = message || '';
   refreshCameraControls();
 }
-async function startCamera() {
-  if (!navigator.mediaDevices?.getUserMedia) {
-    toast('Camera requires HTTPS or localhost. You can upload photos instead.');
-    return;
-  }
-  $('#toggleCamera').disabled = true;
-  safeText($('#cameraStatus'), 'Asking for camera permission...');
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } }
-    });
-    stopCamera();
-    cameraStream = stream;
-    video.srcObject = stream;
-    video.hidden = false;
-    $('#cameraPlaceholder').hidden = true;
-    updateCameraAppearance();
-    await video.play();
-    stream.getVideoTracks().forEach(t => t.addEventListener('ended', () => { if (cameraStream === stream) stopCamera(); }));
-  } catch (error) {
-    stopCamera();
-    console.warn('Camera permission or device error:', error);
-    toast('Could not open the camera. Check permission or upload four photos instead.');
-  } finally {
-    $('#toggleCamera').disabled = false;
-    refreshCameraControls();
+function refreshCameraControls() {
+  const running = Boolean(cameraStream && cameraStream.getVideoTracks().some(track => track.readyState === 'live'));
+  safeText($('#cameraStatus'),cameraPending ? 'Opening your camera…' : cameraNote ||
+    (shooting ? 'Taking your pictures! ♡' : running ? 'Camera is ready. Smile!' : 'Camera is off'));
+  $('#toggleCamera').textContent = running ? 'Turn camera off' : cameraPending ? 'Opening…' : 'Turn camera on';
+  $('#toggleCamera').disabled = cameraPending;
+  $('#takePhotos').disabled = !running || shooting || shotData.length >= 4;
+  $('#flipCamera').disabled = shooting || cameraPending;
+  const help=$('#cameraHelp');
+  if(help) {
+    help.textContent = cameraNote && !running ? cameraNote : '';
+    help.hidden = !(cameraNote && !running);
   }
 }
-$('#toggleCamera').addEventListener('click', () => { if (cameraStream) stopCamera(); else startCamera(); });
-$('#flipCamera').addEventListener('click', async () => {
-  facingMode = facingMode === 'user' ? 'environment' : 'user';
-  if (cameraStream) await startCamera();
-  else toast('Camera preference updated. Turn on the camera to try it.');
+function releaseCameraTracks() {
+  const old=cameraStream;
+  cameraStream=null;
+  if(old) old.getTracks().forEach(track => track.stop());
+  try{video.pause();}catch{}
+  video.srcObject=null;
+  video.hidden=true;
+  $('#cameraPlaceholder').hidden=false;
+}
+function stopCamera() {
+  ++cameraRequestSerial; // invalidate a pending permission request on route changes
+  cameraPending=false;
+  cameraNote='';
+  releaseCameraTracks();
+  refreshCameraControls();
+}
+function cameraFailureDescription(error) {
+  const name=String(error?.name || '');
+  const framePolicy=document.permissionsPolicy || document.featurePolicy;
+  if(!window.isSecureContext)return 'Camera access needs HTTPS or localhost. Open the website directly using a secure link.';
+  if(framePolicy?.allowsFeature && !framePolicy.allowsFeature('camera'))
+    return 'The preview iframe blocks camera access. Open the website in a new tab (or allow camera on the iframe).';
+  if(name==='NotAllowedError'||name==='PermissionDeniedError'||name==='SecurityError')
+    return 'Camera permission was blocked. Allow Camera in this site’s browser permissions, then try again. Also check your device privacy settings.';
+  if(name==='NotFoundError'||name==='DevicesNotFoundError')
+    return 'No usable camera was detected. Connect/enable a camera or upload four pictures instead.';
+  if(name==='NotReadableError'||name==='TrackStartError')
+    return 'Your camera is busy or unavailable. Close Zoom/Meet/other camera apps, check system camera privacy, then retry.';
+  if(name==='OverconstrainedError')return 'This camera cannot use the requested mode. Try switching front/back camera.';
+  if(name==='AbortError')return 'Camera setup was interrupted. Please retry.';
+  if(name==='NotSupportedError')return 'This browser cannot preview the selected camera. Try an updated browser or upload photos.';
+  return 'Could not start the camera ('+(name || 'unknown error')+'). Check permission and the browser console, or upload four pictures instead.';
+}
+async function startCamera() {
+  if(cameraPending || shooting)return;
+  if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    const message='Camera requires a secure page (HTTPS or localhost). Open this preview in a browser tab, not an unsecured iframe.';
+    cameraStatus(message);toast(message);return;
+  }
+  if($('#studio-heading')?.closest('.page')?.hidden)return;
+  const requestId=++cameraRequestSerial;
+  cameraPending=true;
+  cameraNote='';
+  releaseCameraTracks();
+  refreshCameraControls();
+  let stream=null;
+  try {
+    const policy=document.permissionsPolicy || document.featurePolicy;
+    if(policy?.allowsFeature && !policy.allowsFeature('camera'))
+      throw new DOMException('Camera disallowed by embedding permissions','NotAllowedError');
+    try {
+      stream=await navigator.mediaDevices.getUserMedia({
+        audio:false,video:{facingMode:{ideal:facingMode}}
+      });
+    } catch(error) {
+      // Some devices reject facingMode constraints despite having a working camera.
+      if(!['NotFoundError','OverconstrainedError','ConstraintNotSatisfiedError'].includes(error?.name))throw error;
+      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+    }
+    if(requestId!==cameraRequestSerial || $('#studio-heading')?.closest('.page')?.hidden) {
+      stream.getTracks().forEach(track=>track.stop());return;
+    }
+    cameraStream=stream;
+    video.muted=true;video.defaultMuted=true;video.autoplay=true;video.playsInline=true;
+    video.setAttribute('playsinline','');
+    video.srcObject=stream;
+    video.hidden=false;
+    $('#cameraPlaceholder').hidden=true;
+    updateCameraAppearance();
+    try {await video.play();}
+    catch(error) {
+      if(requestId!==cameraRequestSerial)return;
+      throw error;
+    }
+    if(requestId!==cameraRequestSerial)return;
+    if(!stream.getVideoTracks().some(track=>track.readyState==='live'))
+      throw new DOMException('Camera video ended','NotReadableError');
+    stream.getVideoTracks().forEach(track=>track.addEventListener('ended',()=>{if(cameraStream===stream) {
+      stopCamera();cameraStatus('Camera connection ended. Tap Turn camera on to reconnect.');
+    }}));
+    cameraNote='';
+  } catch(error) {
+    if(requestId!==cameraRequestSerial) {
+      if(stream)stream.getTracks().forEach(track=>track.stop());
+      return;
+    }
+    releaseCameraTracks();
+    console.warn('LoveBooth camera failure:',error?.name,error?.message,error);
+    const message=cameraFailureDescription(error);
+    cameraNote=message;
+    toast(message);
+  } finally {
+    if(requestId===cameraRequestSerial){cameraPending=false;refreshCameraControls();}
+  }
+}
+$('#toggleCamera').addEventListener('click',()=>{if(cameraStream)stopCamera();else startCamera();});
+$('#flipCamera').addEventListener('click',async()=>{
+  facingMode=facingMode==='user'?'environment':'user';
+  if(cameraStream)await startCamera();
+  else toast('Camera switched. Tap Turn camera on to try it.');
 });
 window.addEventListener('pagehide', stopCamera);
 function coverDraw(ctx, source, x, y, w, h, flip = false) {
@@ -449,9 +521,9 @@ async function renderMemories() {
   if (!items.length) {
     const empty = document.createElement('div'); empty.className = 'memory-empty';
     const doodle = document.createElement('div'); doodle.className = 'empty-doodle'; doodle.textContent = '♡ ✿';
-    const title = document.createElement('h3'); title.textContent = 'Waiting for our first memory...';
-    const p = document.createElement('p'); p.textContent = 'Add your favorite photo or save one from the photobooth.';
-    const link = document.createElement('a'); link.href = '#studio'; link.className = 'text-link'; link.textContent = 'Make a photostrip first ↗';
+    const title = document.createElement('h3'); title.textContent = 'Your first memory goes here ♡';
+    const p = document.createElement('p'); p.textContent = 'No photos in this space yet. Start your story with a favorite picture, or save a photobooth strip. Your photos stay private to this space.';
+    const link = document.createElement('a'); link.href = '#studio'; link.className = 'text-link'; link.textContent = 'Try the photo booth ↗';
     empty.append(doodle, title, p, link); grid.append(empty); return;
   }
   items.forEach(record => {
@@ -535,7 +607,7 @@ $('#memoryForm').addEventListener('submit', async event => {
     if (!window.LoveCloud?.space) throw new Error('Create or join a private space first.');
     const blob=await optimizePhotoForCloud(file);
     await window.LoveCloud.save({title,date:$('#memoryDate').value,kind:'memory',image:blob});
-    event.target.reset();safeText(status,'Saved privately to this space! ♡');
+    event.target.reset();safeText(status,'Saved privately to this space! ♡');window.dispatchEvent(new CustomEvent('lovebooth:celebrate',{detail:{kind:'memory'}}));
   }catch(error){console.error(error);safeText(status,error.message||'Could not save. Please retry.');}
   finally { button.disabled = false; }
 });
@@ -553,7 +625,7 @@ $('#saveStrip').addEventListener('click', async () => {
     } else {
       throw new Error('Create or join a space to share this strip. You can still download the PNG.');
     }
-    sound('win');toast('Your photo strip is in your private scrapbook!');
+    sound('win');toast('Your photo strip is in your private scrapbook!');window.dispatchEvent(new CustomEvent('lovebooth:celebrate',{detail:{kind:'photo'}}));
   } catch (error) {console.error(error);safeText($('#resultFeedback'),error.message);toast(error.message);}
   finally { btn.disabled = false; }
 });
@@ -682,7 +754,7 @@ $('#quizNext').addEventListener('click', () => {
   if (quizFinished) { quizFinished = false; quizIndex = -1; quizScore = 0; }
   quizIndex++;
   if (quizIndex >= quizQuestions.length) {
-    quizFinished = true; sound('win');
+    quizFinished = true; sound('win');window.dispatchEvent(new CustomEvent('lovebooth:celebrate',{detail:{kind:'quiz'}}));
     $('#quizBar').style.width = '100%';
     safeText($('#quizProgress'), 'GAME COMPLETE');
     safeText($('#quizQuestion'), `${quizScore} / ${quizQuestions.length} — a perfect little adventure! ♡`);

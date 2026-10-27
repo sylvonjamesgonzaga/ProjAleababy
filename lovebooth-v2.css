@@ -1,0 +1,236 @@
+/* LoveBooth V2 — additive visual polish; original functionality/styles remain intact. */
+:root{
+  --pink:#fa8fb1;--pink-dark:#bd356a;--pink-pale:#ffe5ee;
+  --muted:#715763;--brand-accent:#bd356a;
+  --v2-ink:#44263d;--v2-soft:#f7eaf7;--v2-line:#dcbad7;
+}
+html[data-theme="dark"]{--brand-accent:#ffb4db;--v2-ink:#fff0fa;--v2-soft:#422b50;--v2-line:#ab80ae}
+html[data-accent="lavender"]{--pink:#c9a6f4;--pink-dark:#7944ab;--pink-pale:#f0e5ff;--brand-accent:#7944ab}
+html[data-accent="peach"]{--pink:#ffc3a8;--pink-dark:#af4737;--pink-pale:#fff0e5;--brand-accent:#af4737}
+html[data-theme="dark"][data-accent="lavender"]{--brand-accent:#d6b3ff}
+html[data-theme="dark"][data-accent="peach"]{--brand-accent:#ffc4af}
+.top-ribbon,.btn-hot{background:var(--pink-dark);border-color:var(--pink-dark)}
+html[data-theme="dark"] .btn-hot{color:#fff}
+.studio-controls label,.memory-add label,.space-form label,.space-settings-form label{font-size:12px;color:#67455a}
+html:not([data-theme="dark"]) .control-hint{color:#695061;font-size:12px}
+html[data-theme="dark"] .feature-card p,html[data-theme="dark"] .page-heading p{color:#efdae8}
+.mark-heart,.hero-heart,.tour-inline,.feature-link,.text-link{color:var(--brand-accent)}
+.eyebrow,.micro-label,.feature-number{color:var(--brand-accent)}
+.site-nav a:hover,.site-nav a.is-active,.mobile-nav a.is-active{background:var(--pink-pale);color:var(--pink-dark)}
+html[data-theme="dark"] .site-nav a:hover,html[data-theme="dark"] .site-nav a.is-active{background:#503557;color:#ffe4f2}
+html[data-theme="dark"] .top-ribbon{color:#fff}
+:focus-visible{outline-offset:3px}
+.hero-howto{max-width:455px;margin:15px 0 2px;padding:12px 15px;border:1px solid #edd6e8;background:#fff8fc;border-radius:14px;font-size:13px;line-height:1.55;color:#614256}
+.hero-howto strong{color:#6c3056}
+.tour-inline{padding:0;border:0;background:none;font-size:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;display:inline}
+html[data-theme="dark"] .hero-howto{background:#3b2c45;border-color:#745474;color:#f2d7e9}
+html[data-theme="dark"] .hero-howto strong{color:#fff0fc}
+html[data-theme="dark"] .tour-inline{color:#ffd1e6}
+
+/* Cover pictures are buttons, never embedded public image assets. */
+.cover-polaroid{display:block;appearance:none;cursor:pointer;text-align:center;line-height:normal;color:inherit;font-family:inherit;overflow:visible}
+.cover-polaroid .polaroid-picture{display:flex;position:relative}
+.cover-polaroid .cover-placeholder{display:grid;place-items:center;width:100%;height:100%;font-family:'Fredoka',sans-serif;font-size:clamp(50px,7vw,90px);font-weight:500;color:#e77ca9}
+.cover-polaroid .lilac-photo .cover-placeholder{color:#e56fa3}
+.cover-polaroid .cover-photo{width:100%;height:100%;display:block;object-fit:cover;position:absolute;inset:0}
+.cover-polaroid .cover-photo[hidden]{display:none!important}
+.cover-photo-hint{position:absolute;top:15px;right:15px;z-index:2;background:rgba(255,255,255,.94);color:#8f3664;font:700 10px 'DM Sans',sans-serif;padding:5px 9px;border-radius:999px;box-shadow:0 2px 8px #7b3a6655}
+.cover-polaroid.has-cover .cover-photo-hint{opacity:0}
+.cover-polaroid:hover .cover-photo-hint,.cover-polaroid:focus-visible .cover-photo-hint{opacity:1}
+.cover-polaroid:hover{box-shadow:0 20px 31px #ab568a4f}
+.cover-polaroid.polaroid-back:hover{transform:rotate(-13deg) translateY(-6px)}
+.cover-polaroid.polaroid-front:hover{transform:rotate(8deg) translateY(-6px)}
+.cover-polaroid:focus-visible{outline:4px solid #8859b8;outline-offset:5px}
+.cover-polaroid[aria-busy="true"]{cursor:progress;opacity:.75}
+.cover-polaroid .polaroid-caption{pointer-events:none}
+.cover-polaroid{transition:box-shadow .22s,transform .22s}
+.cover-polaroid .cover-photo-hint{transition:opacity .2s}
+
+/* Shared spaces and empty gallery: readable in both modes. */
+.start-here-card{margin:10px 0 18px;background:#fff2f8;border:1px solid #e3b5d1;border-radius:16px;padding:15px 18px;color:#64384e}
+.start-here-card strong{font-size:16px;color:#7b2855}
+.start-here-card p{font-size:13px;line-height:1.65;color:#6e495d;margin-top:7px}
+html[data-theme="dark"] .start-here-card{background:#432e50;border-color:#8c6697;color:#ffdef2}
+html[data-theme="dark"] .start-here-card strong,html[data-theme="dark"] .start-here-card p{color:#f5d7eb}
+.privacy-sticker{background:#f6ebfb;border:2px dashed #cdaedb;color:#663e79}
+.privacy-sticker small{color:#634a73;font-size:12px;line-height:1.6}
+html[data-theme="dark"] .privacy-sticker{background:#3a294b;border-color:#a888bc;color:#f5ddff}
+html[data-theme="dark"] .privacy-sticker small{color:#e7d6f1}
+html[data-theme="dark"] .privacy-sticker{box-shadow:0 0 0 1px #aa7dcc22}
+.scrapbook-layout{grid-template-columns:minmax(0,1fr) 320px;align-items:start}
+.memory-wall{order:1;min-width:0}
+.memory-add{order:2;top:113px}
+.memory-wall .wall-heading{flex-wrap:wrap}
+.memory-wall .wall-heading .btn{white-space:nowrap}
+.memory-empty{min-height:270px;background:radial-gradient(circle at 80% 24%,#ffe8f2,#fff8fc 70%);border-color:#d9acc7}
+.memory-empty p{color:#694e61}
+.memory-empty .empty-doodle{animation:v2Float 4s ease-in-out infinite}
+html[data-theme="dark"] .memory-empty{background:radial-gradient(circle at 80% 24%,#4f3254,#35253b 75%);border-color:#926a92}
+html[data-theme="dark"] .memory-empty p{color:#ebd2e5}
+.memory-card{transition:transform .25s ease,box-shadow .25s ease}
+.memory-card:hover{transform:translateY(-4px) rotate(var(--tilt,0deg));box-shadow:8px 12px 0 #ebd9e2}
+.memory-heart{margin-top:12px;display:inline-flex;align-items:center;gap:5px;border:1px solid #eabbd1;border-radius:999px;background:#fff2f8;color:#a03c70;min-height:35px;padding:6px 13px;font:700 12px 'DM Sans',sans-serif}
+.memory-heart[aria-pressed="true"]{background:#ffe2ed;color:#9c2458}
+.memory-heart:active{transform:scale(1.08)}
+html[data-theme="dark"] .memory-heart{background:#51314e;border-color:#b17aa5;color:#ffd6ed}
+html[data-theme="dark"] .memory-heart[aria-pressed="true"]{background:#724262;color:#fff}
+html[data-theme="dark"] .memory-card:hover{box-shadow:8px 12px 0 #694d71}
+
+/* Friendly discovery without an overwhelming navigation bar. */
+.accent-cycle,.tour-trigger{min-width:39px;display:grid;place-items:center}
+.tour-trigger{font-weight:900}
+.mobile-tour-btn,.mobile-palette-btn{background:#fbe7f1;color:#7b3158;border:1px solid #ecc2d7;border-radius:12px;width:100%;margin-top:9px;padding:12px;text-align:left;font-weight:700;min-height:44px}
+html[data-theme="dark"] .mobile-tour-btn,html[data-theme="dark"] .mobile-palette-btn{background:#533651;color:#fff1fa;border-color:#8e668b}
+@media(max-width:1020px){
+  .site-nav{display:none}
+  .menu-toggle{display:block}
+  .header-utilities{margin-left:auto;gap:5px}
+  .mobile-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:calc(100dvh - 65px);overflow:auto}
+  .mobile-nav[hidden]{display:none!important}
+  .mobile-nav a{padding:13px 10px;min-height:44px}
+  .mobile-tour-btn,.mobile-palette-btn{grid-column:span 2;margin-top:3px}
+}
+@media(max-width:460px){
+  .site-header{gap:6px}
+  .accent-cycle,.tour-trigger{display:none}
+  .header-utilities{gap:2px}
+  .hero-howto{margin:15px auto}
+  .cover-photo-hint{top:9px;right:9px;padding:4px 6px;font-size:9px}
+  .cover-polaroid .cover-placeholder{font-size:57px}
+}
+@media(max-width:820px){
+  .scrapbook-layout{grid-template-columns:minmax(0,1fr);gap:20px}
+  .memory-add{position:static}
+  .memory-wall .wall-heading{justify-content:space-between}
+}
+@media(max-width:600px){
+  .hero-howto{padding:12px}
+  .memory-wall .wall-heading{align-items:flex-start}
+  .memory-wall .wall-heading h2{font-size:25px}
+  .memory-wall .wall-heading .btn{min-height:41px}
+  .privacy-sticker small{font-size:12px}
+  .start-here-card{padding:14px}
+}
+
+/* The existing "Customize" modal is now three focused tabs. */
+.settings-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-width:0}
+.settings-tabs [role="tab"]{border:1px solid #dfb7cf;border-radius:12px;background:#fff4f9;color:#763753;padding:10px 7px;font:700 13px 'DM Sans',sans-serif;min-height:44px}
+.settings-tabs [role="tab"][aria-selected="true"]{background:#c24a7a;color:#fff;border-color:#c24a7a}
+.settings-panel{display:grid;gap:13px}
+.settings-panel[hidden]{display:none!important}
+.settings-panel label{display:grid;gap:6px}
+html[data-theme="dark"] .settings-tabs [role="tab"]{background:#4a3150;color:#f8dcea;border-color:#88658b}
+html[data-theme="dark"] .settings-tabs [role="tab"][aria-selected="true"]{background:#b56caa;border-color:#b56caa;color:#231729}
+@media(max-width:480px){.settings-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.settings-tabs [role="tab"]{padding:9px 4px;font-size:10px}}
+
+/* Guided tour can be dismissed and replayed, including from mobile. */
+.tour-dialog{width:min(94vw,490px);padding:31px 28px 25px;border-radius:27px;text-align:center;background:#fff9fd;color:#49273e;box-shadow:0 30px 80px #3c183e5c;max-height:90dvh;overflow-y:auto}
+.tour-dialog::backdrop{background:#2e1b369c;backdrop-filter:blur(5px)}
+.tour-dialog .tour-kicker{font:800 11px 'DM Sans',sans-serif;letter-spacing:.13em;color:#98507d}
+.tour-illustration{height:108px;width:108px;margin:18px auto 12px;border-radius:33px;display:grid;place-items:center;background:linear-gradient(130deg,#ffe0f0,#eee0ff);font-size:62px;box-shadow:inset 0 0 0 2px #ffffff88;animation:v2Float 3.6s ease-in-out infinite}
+.tour-progress{font-size:12px;font-weight:800;color:#8f5074;margin:0 0 7px}
+.tour-dialog h2{font-size:clamp(26px,5vw,36px);margin:0 0 10px;color:#49243e}
+.tour-dialog #tourDescription{font-size:15px;line-height:1.65;min-height:66px;color:#73536a}
+.tour-dots{display:flex;align-items:center;justify-content:center;gap:7px;margin:20px 0}
+.tour-dots span{width:8px;height:8px;border-radius:99px;background:#e6cada;transition:width .2s}
+.tour-dots span[aria-current="step"]{width:24px;background:#c34e82}
+.tour-actions{display:flex;gap:10px;justify-content:center}
+.tour-actions .btn{flex:1}
+.tour-secondary{display:flex;gap:20px;justify-content:space-between;margin-top:17px}
+.tour-secondary button{background:none;border:0;padding:6px;font-size:12px;font-weight:800;cursor:pointer}
+html[data-theme="dark"] .tour-dialog{background:#30213b;color:#fff0f9;border-color:#846184}
+html[data-theme="dark"] .tour-dialog h2{color:#fff0f9}
+html[data-theme="dark"] .tour-dialog .tour-kicker,html[data-theme="dark"] .tour-dialog .tour-progress{color:#f4b9dd}
+html[data-theme="dark"] .tour-dialog #tourDescription{color:#ecd6e8}
+html[data-theme="dark"] .tour-illustration{background:linear-gradient(140deg,#6b426a,#4c3c69)}
+html[data-theme="dark"] .tour-secondary button{color:#ffcde4}
+@media(max-width:460px){.tour-dialog{padding:27px 18px 20px}.tour-illustration{height:85px;width:85px;font-size:48px}.tour-secondary{gap:8px}}
+
+/* Tiny moments, never constant distracting movement. */
+@keyframes v2Float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes v2HeartRise{0%{opacity:0;transform:translate(-50%,0) scale(.55) rotate(-12deg)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-115px) scale(1.35) rotate(12deg)}}
+.love-confetti{position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden}
+.love-particle{position:absolute;left:50%;top:52%;font-size:24px;color:#ed77a7;animation:v2HeartRise .9s ease-out forwards;will-change:transform}
+.love-particle:nth-child(2n){color:#a887dd}
+.love-particle:nth-child(3n){color:#f0a968}
+.shot-slot img{animation:v2Float .8s ease-out 1}
+@media(prefers-reduced-motion:reduce){
+  .tour-illustration,.memory-empty .empty-doodle,.shot-slot img,.love-particle{animation:none!important}
+  .cover-polaroid,.memory-card{transition:none!important}
+  .cover-polaroid:hover,.cover-polaroid.polaroid-back:hover,.cover-polaroid.polaroid-front:hover,.memory-card:hover{transform:none!important}
+}
+
+/* Contextual onboarding: spotlight the real feature, place explanation nearby. */
+.tour-focus-ring{
+  position:fixed;z-index:210;pointer-events:none;border:3px solid #ffde9d;
+  border-radius:16px;outline:2px solid #fff4e5;outline-offset:1px;
+  box-shadow:0 0 0 9999px rgba(25,14,37,.72),0 0 0 6px rgba(255,230,172,.36);
+  transition:left .2s ease,top .2s ease,width .2s ease,height .2s ease;
+}
+.tour-spot-card{
+  position:fixed;z-index:220;display:block;box-sizing:border-box;
+  margin:0;width:min(420px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+  max-height:calc(100dvh - 24px);overflow-y:auto;
+  box-shadow:0 22px 68px rgba(18,8,25,.5);
+  text-align:left;border:2px solid #e7c6da;
+  padding:23px 24px 18px;border-radius:24px;
+}
+.tour-spot-card[hidden],.tour-focus-ring[hidden]{display:none!important}
+.tour-spot-card .tour-illustration{height:61px;width:61px;border-radius:18px;
+  font-size:33px;margin:7px 0 13px;animation:none}
+.tour-spot-card .tour-progress{text-align:left}
+.tour-spot-card h2{font-size:27px;line-height:1.15}
+.tour-spot-card #tourDescription{font-size:14px;line-height:1.55;min-height:0}
+.tour-spot-card .tour-dots{margin:14px 0}
+.tour-spot-card .tour-actions{margin-top:6px}
+.tour-spot-card .tour-actions .btn{min-height:43px}
+.tour-spot-card .tour-secondary{margin-top:9px}
+.tour-spot-card .tour-kicker{display:block;padding-right:20px}
+.tour-is-open .hero-art,.tour-is-open .site-header{isolation:auto}
+.camera-help{margin:10px 14px 8px;padding:12px 14px;background:#fff0f5;
+  border:1px solid #e0aac3;border-radius:12px;color:#6e294f;
+  font:600 12px/1.55 'DM Sans',system-ui,sans-serif}
+html[data-theme="dark"] .camera-help{
+  background:#4b2c48;border-color:#c083ad;color:#ffe4f3
+}
+@media(max-width:600px){
+  .tour-spot-card{padding:17px 17px 14px;border-radius:19px}
+  .tour-spot-card .tour-illustration{height:47px;width:47px;font-size:26px;margin:4px 0 8px}
+  .tour-spot-card h2{font-size:23px}
+  .tour-spot-card #tourDescription{font-size:13px}
+  .tour-spot-card .tour-actions .btn{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .tour-focus-ring{transition:none}
+}
+
+/* LoveBooth V2 review: darker, readable quiz CTA in dark mode.
+   The base .btn-dark uses var(--ink), which becomes pale in dark mode. */
+html[data-theme="dark"] .game-quiz #quizNext.btn-dark {
+  background: #553350;
+  color: #fff9fc;
+  border: 2px solid #d4a0c5;
+  box-shadow: 0 5px 0 #231523;
+  font-weight: 700;
+}
+html[data-theme="dark"] .game-quiz #quizNext.btn-dark:hover:not(:disabled),
+html[data-theme="dark"] .game-quiz #quizNext.btn-dark:focus-visible {
+  background: #6c4265;
+  color: #ffffff;
+  border-color: #efbcda;
+}
+html[data-theme="dark"] .game-quiz #quizNext.btn-dark:disabled {
+  opacity: .8;
+  color: #fff4fb;
+}
+
+/* Visible warm-gold dashed outline on the light-mode homepage banner. */
+html:not([data-theme="dark"]) .little-banner {
+  background: #fff0d4;
+  border: 3px dashed #b36734;
+  color: #804054;
+  box-shadow: 0 3px 0 rgba(162,89,52,.12);
+}
+html:not([data-theme="dark"]) .little-banner span {
+  color: #ba3e72;
+}
