@@ -159,3 +159,47 @@ html[data-theme="dark"] .tour-secondary button{color:#ffcde4}
   .cover-polaroid,.memory-card{transition:none!important}
   .cover-polaroid:hover,.cover-polaroid.polaroid-back:hover,.cover-polaroid.polaroid-front:hover,.memory-card:hover{transform:none!important}
 }
+
+/* Contextual onboarding: spotlight the real feature, place explanation nearby. */
+.tour-focus-ring{
+  position:fixed;z-index:210;pointer-events:none;border:3px solid #ffde9d;
+  border-radius:16px;outline:2px solid #fff4e5;outline-offset:1px;
+  box-shadow:0 0 0 9999px rgba(25,14,37,.72),0 0 0 6px rgba(255,230,172,.36);
+  transition:left .2s ease,top .2s ease,width .2s ease,height .2s ease;
+}
+.tour-spot-card{
+  position:fixed;z-index:220;display:block;box-sizing:border-box;
+  margin:0;width:min(420px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+  max-height:calc(100dvh - 24px);overflow-y:auto;
+  box-shadow:0 22px 68px rgba(18,8,25,.5);
+  text-align:left;border:2px solid #e7c6da;
+  padding:23px 24px 18px;border-radius:24px;
+}
+.tour-spot-card[hidden],.tour-focus-ring[hidden]{display:none!important}
+.tour-spot-card .tour-illustration{height:61px;width:61px;border-radius:18px;
+  font-size:33px;margin:7px 0 13px;animation:none}
+.tour-spot-card .tour-progress{text-align:left}
+.tour-spot-card h2{font-size:27px;line-height:1.15}
+.tour-spot-card #tourDescription{font-size:14px;line-height:1.55;min-height:0}
+.tour-spot-card .tour-dots{margin:14px 0}
+.tour-spot-card .tour-actions{margin-top:6px}
+.tour-spot-card .tour-actions .btn{min-height:43px}
+.tour-spot-card .tour-secondary{margin-top:9px}
+.tour-spot-card .tour-kicker{display:block;padding-right:20px}
+.tour-is-open .hero-art,.tour-is-open .site-header{isolation:auto}
+.camera-help{margin:10px 14px 8px;padding:12px 14px;background:#fff0f5;
+  border:1px solid #e0aac3;border-radius:12px;color:#6e294f;
+  font:600 12px/1.55 'DM Sans',system-ui,sans-serif}
+html[data-theme="dark"] .camera-help{
+  background:#4b2c48;border-color:#c083ad;color:#ffe4f3
+}
+@media(max-width:600px){
+  .tour-spot-card{padding:17px 17px 14px;border-radius:19px}
+  .tour-spot-card .tour-illustration{height:47px;width:47px;font-size:26px;margin:4px 0 8px}
+  .tour-spot-card h2{font-size:23px}
+  .tour-spot-card #tourDescription{font-size:13px}
+  .tour-spot-card .tour-actions .btn{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .tour-focus-ring{transition:none}
+}
