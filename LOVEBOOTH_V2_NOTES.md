@@ -10,7 +10,7 @@ This change is intentionally **frontend-only** and lives on the feature branch u
 4. **Subtle delight:** Floating placeholder art, hover/focus polish, little-heart reactions, and celebrations after quiz completion, memory upload, and saved photostrips. `prefers-reduced-motion` disables decorative movement.
 5. **Personalization:** Palette selection persists in the current browser; the original private space personalization remains available and is organized into Personalize, Photobooth, and Letters tabs.
 6. **Homepage cover Polaroids:** Members tap either Polaroid to select a photo. The existing `optimizePhotoForCloud` canvas compressor converts the picture to an image under **1 MB**, then the existing `LoveCloud.save()` / private Supabase `media` Edge Function enforces membership and the existing **100 MB shared-space quota**. Photos are stored as ordinary private memory records tagged `LoveBooth cover · left` and `LoveBooth cover · right`; the newest per slot is shown for that space, and the older ones stay in the gallery until manually removed. Nothing is embedded into public HTML, CSS, or JavaScript.
-7. **First-visit tour:** A seven-step, skip-friendly tour introduces the private-space setup, photo booth, arcade, scrapbook and streak, letters, music, and theme controls. It runs once per browser and can be replayed via ? / the mobile menu / the homepage CTA.
+7. **First-visit tour:** An eleven-step contextual spotlight tour introduces the private-space setup, photo booth, arcade, scrapbook and streak, letters, music, and theme controls. It runs once per browser and can be replayed via ? / the mobile menu / the homepage CTA.
 8. **Claude's usability feedback:** Home and scrapbook explain the first steps; the gallery appears before the add form; a prominent + Add button scrolls to the form; the empty state explains what to do without showing fake memories; settings are split into tabs; the mobile menu is less crowded.
 
 ## Storage/security notes
@@ -37,3 +37,21 @@ This change is intentionally **frontend-only** and lives on the feature branch u
 - [ ] Test music, camera permissions, private-space join/create, and photo removals for regressions.
 
 **Verification status:** Static JS syntax and repository structure can be checked from the branch. Full upload/auth/camera behavior requires authenticated browser testing (real or test private space) and was not exercised by the source-level checks.
+
+## Spotlight tour and camera updates (October 27, 2026)
+
+- Replaced the explanatory tour modal with a **feature-anchored spotlight**. It navigates to the real target section, highlights the actual on-screen control, scrolls it into view, and positions Next / Back / Skip controls around it. The 11 steps cover welcome, cover Polaroids, private spaces, camera, games, gallery, add-a-memory, settings, letters, music, and themes.
+- The tour is shown once per browser under `lovebooth-tour-seen-v3`; it can be replayed using the ? control or mobile menu, and closed with Escape.
+- The user's earlier Edu Focus MP4 could not be retrieved in this conversation, so the spotlight implements the requested interaction pattern rather than claiming exact frame-by-frame replication.
+- Camera start now checks secure context and embedding camera policy, reports useful errors for denied permission, missing/busy cameras, and unsupported conditions, tries an unconstrained video stream when facing-mode constraints are unavailable, and invalidates in-flight permission requests when navigating away.
+- Camera still **requires a secure context** (e.g. HTTPS or http://localhost). A phone opening `http://192.168.x.x:5500` on the same LAN will generally not be allowed camera access because this is not considered a secure context.
+- Camera uses the existing user-triggered button and stops all tracks when leaving the photobooth; no automatic device activation or public uploads were introduced.
+
+### Camera manual test procedure
+
+1. Open LoveBooth V2 on **HTTPS** or localhost, preferably as a full browser tab rather than in an iframe.
+2. Visit `#studio`, tap **Turn camera on**, and grant permission if prompted.
+3. Verify live preview. Switch front/back camera and take four photos.
+4. Deny camera permission and confirm a specific actionable message appears (instead of a generic failure).
+5. Turn camera on, navigate to another page while permission is still pending, and verify that a late response does not restart the camera after leaving.
+6. Test phone Safari and Chrome Android via an HTTPS preview; local-network plain HTTP is not sufficient.
