@@ -203,3 +203,34 @@ html[data-theme="dark"] .camera-help{
 @media(prefers-reduced-motion:reduce){
   .tour-focus-ring{transition:none}
 }
+
+/* LoveBooth V2 review: darker, readable quiz CTA in dark mode.
+   The base .btn-dark uses var(--ink), which becomes pale in dark mode. */
+html[data-theme="dark"] .game-quiz #quizNext.btn-dark {
+  background: #553350;
+  color: #fff9fc;
+  border: 2px solid #d4a0c5;
+  box-shadow: 0 5px 0 #231523;
+  font-weight: 700;
+}
+html[data-theme="dark"] .game-quiz #quizNext.btn-dark:hover:not(:disabled),
+html[data-theme="dark"] .game-quiz #quizNext.btn-dark:focus-visible {
+  background: #6c4265;
+  color: #ffffff;
+  border-color: #efbcda;
+}
+html[data-theme="dark"] .game-quiz #quizNext.btn-dark:disabled {
+  opacity: .8;
+  color: #fff4fb;
+}
+
+/* Visible warm-gold dashed outline on the light-mode homepage banner. */
+html:not([data-theme="dark"]) .little-banner {
+  background: #fff0d4;
+  border: 3px dashed #b36734;
+  color: #804054;
+  box-shadow: 0 3px 0 rgba(162,89,52,.12);
+}
+html:not([data-theme="dark"]) .little-banner span {
+  color: #ba3e72;
+}
