@@ -1,3 +1,45 @@
+# LoveBooth ♡ — Product Overview
+
+LoveBooth is a browser-based photobooth and memory experience that combines a Korean-inspired photo booth, a private scrapbook for couples and groups, playful pixel-art games, personalized letters, and shared memories. Its next product direction is to expand the same experience into a public photobooth platform for event operators, party hosts, schools, organizations, friends, families, and creators.
+
+## Product pillars
+
+| Pillar | Purpose | Current status |
+|---|---|---|
+| Personal LoveBooth | Romantic experience, private couple/group spaces, scrapbook, letters, arcade and music | Existing implementation |
+| Free Public Photobooth | Account-free camera sessions, responsive desktop/mobile booth, layouts, filters, frames, stickers and downloads | Core booth exists; additional layouts/date stamps are expansion requirements |
+| Hosted Events | Organizer-managed events, shareable link/QR, account-free guest submissions, event gallery and event styling/schedule/layout controls | Requested expansion; backend/UI implementation must be verified |
+| Spotlight | Opt-in community submissions, discoverable wall, featured photos and moderation | Requested expansion; backend/UI implementation must be verified |
+
+**Compatibility rule:** the public/event/community expansion must be additive. Do not remove or redesign the existing romantic experience, private spaces, scrapbook, games, letters, music player, themes, animations, settings, or guided tour. Keep private-space data and storage separate from event/community data. Do not merge/deploy feature work to `main` without explicit approval.
+
+## Existing feature inventory
+
+- **Photobooth:** browser camera, front/back switching where supported, four-shot countdown session, upload fallback, strip and 2×2 grid layouts, filters, frame colors, stickers, caption, Canvas composition, PNG download, optional silent Live Moment clip.
+- **Private spaces:** create/join couple or group spaces using an 8-character ID and shared password; persistent anonymous device identity; up to 6 devices in couple spaces and 12 in group spaces.
+- **Private scrapbook:** shared memories, saved booth strips, Polaroid presentation, still images, optional motion clips, photo streak, private Storage and quota-aware uploads.
+- **Personalization:** six editable love letters, customizable names, editable quiz (up to 20 questions), booth preferences.
+- **Arcade:** pixel-art Flappy Dragon game and best-score persistence.
+- **Music:** Music room, up to eight Spotify links, Spotify embed, optional local audio playback.
+- **Experience:** responsive desktop/tablet/mobile UI, light/dark themes, accent palettes, sound effects, animations and guided tour.
+- **Privacy model:** private Supabase Storage bucket, membership-scoped RLS, password verification in Edge Functions, server-side media validation and temporary signed URLs.
+
+For the detailed inventory, actual-versus-roadmap status, source map, tech stack, architecture, constraints and Claude audit instructions, see **[LOVEBOOTH_PRODUCT_AND_CLAUDE_AUDIT.md](LOVEBOOTH_PRODUCT_AND_CLAUDE_AUDIT.md)**.
+
+## Technology stack (current repository)
+
+- **Frontend:** HTML5, CSS3, vanilla JavaScript (modern ES6+); no frontend framework/build system detected in the existing entrypoint.
+- **Browser APIs:** MediaDevices/getUserMedia, MediaRecorder, Canvas 2D, Web Audio, localStorage, IndexedDB and browser file/download APIs.
+- **Backend:** Supabase PostgreSQL, Supabase Auth (anonymous identities for existing private spaces), Supabase Storage, Row Level Security and Realtime.
+- **Server-side functions:** Supabase Edge Functions using Deno and TypeScript (`spaces`, `media`).
+- **Integrations:** Supabase JavaScript client v2 via CDN and Spotify iFrame/embed.
+- **Hosting/source:** GitHub repository and GitHub Pages static hosting.
+- **Languages/formats:** HTML, CSS, JavaScript, TypeScript, SQL, Markdown and SVG.
+
+The requested Hosted Events and Spotlight features require new, separately scoped backend capabilities. Do not describe them as production-ready until the corresponding schema, authorization, uploads, moderation, tests and deployment are verified.
+
+---
+
 # LoveBooth ♡ — Private Spaces Edition (v3)
 
 **Make a couple or group space, share only its 8-character ID and shared password, and stay signed in on your own device.** Photos, streak, customized love letters, quiz, and photobooth defaults live in the selected private space. Supports desktops, phones, and tablets. Flappy Dragon, dark mode, sound effects, still photos and Live Moment continue from v2.
