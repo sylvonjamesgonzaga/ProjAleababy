@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff6f5">
+<meta name="description" content="LoveBooth Free Photobooth — no account, no app. Snap strips, grids and polaroids and download them.">
+<title>Free Photobooth ♡ LoveBooth</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=mini-vinyl-v1">
+<link rel="stylesheet" href="lovebooth-v2.css?v=2.0.2">
+<link rel="stylesheet" href="public.css?v=1">
+<script defer src="booth.js?v=1"></script>
+</head>
+<body class="pb-body">
+<div class="top-ribbon" aria-hidden="true">♡ FREE PHOTOBOOTH &nbsp; ✦ &nbsp; NO ACCOUNT &nbsp; ✦ &nbsp; NO APP &nbsp; ✦ &nbsp; ♡ FREE PHOTOBOOTH &nbsp; ✦ &nbsp; NO ACCOUNT &nbsp; ✦ &nbsp; NO APP</div>
+<header class="site-header">
+  <a href="index.html#home" class="wordmark" aria-label="LoveBooth home"><span class="mark-heart">♥</span> lovebooth<span class="wordmark-star">✦</span></a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="index.html#home">Home</a>
+    <a href="booth.html" class="is-active" aria-current="page">Free booth</a>
+    <a href="index.html#studio">Private booth</a>
+    <a href="index.html#scrapbook">Scrapbook</a>
+  </nav>
+</header>
+<main class="pb-main">
+  <div class="page-heading">
+    <span class="micro-label">✿ FREE PUBLIC PHOTOBOOTH</span>
+    <h1>Step in. <em>Strike a pose.</em></h1>
+    <p>No account, no app. Pick a layout, snap your shots, and download your strip. Photos never leave your device.</p>
+  </div>
+  <div class="pb-layout">
+    <section class="pb-camera panel" aria-label="Camera">
+      <div class="pb-stage" id="pbStage">
+        <video id="pbVideo" autoplay muted playsinline hidden aria-label="Live camera preview"></video>
+        <div class="pb-placeholder" id="pbPlaceholder"><div class="pb-placeholder-icon">▣<span>♥</span></div><h2>Ready when you are</h2><p>Turn on your camera, or upload photos instead.</p></div>
+        <div class="pb-countdown" id="pbCountdown" hidden aria-live="assertive"></div>
+        <div class="pb-flash" id="pbFlash"></div><div class="pb-shotbadge" id="pbBadge" hidden></div>
+        <span class="camera-corner corner-tl"></span><span class="camera-corner corner-tr"></span><span class="camera-corner corner-bl"></span><span class="camera-corner corner-br"></span>
+      </div>
+      <p class="pb-status" id="pbStatus" role="status">Camera is off</p><p class="pb-error" id="pbError" role="alert" hidden></p>
+      <div class="pb-actions"><button type="button" class="btn btn-light" id="pbCamToggle">Turn camera on</button><button type="button" class="btn btn-light" id="pbFlip" hidden aria-label="Switch front or back camera">⇄ Flip</button><button type="button" class="btn btn-hot" id="pbStart" disabled>✦ Start session</button></div>
+      <label class="upload-button pb-upload" for="pbUpload">📁 No camera? Upload photos <input type="file" id="pbUpload" accept="image/*" multiple></label>
+    </section>
+    <aside class="pb-side">
+      <section class="panel pb-panel" aria-labelledby="pbLayoutTitle"><div class="panel-top"><span class="micro-label" id="pbLayoutTitle">1 · LAYOUT</span><span id="pbCounter">0 / 4</span></div><div class="pb-chips pb-layouts" id="pbLayouts" role="radiogroup" aria-label="Layout"></div></section>
+      <section class="panel pb-panel"><div class="panel-top"><span class="micro-label">2 · LOOK</span><span>✦</span></div>
+        <div class="pb-field"><span>Filter</span><div class="pb-chips" id="pbFilters" role="radiogroup" aria-label="Filter"></div></div>
+        <div class="pb-field"><span>Frame</span><div class="pb-swatches" id="pbFrames" role="radiogroup" aria-label="Frame color"></div></div>
+        <div class="pb-field"><span>Stickers</span><div class="pb-chips" id="pbStickers" role="radiogroup" aria-label="Stickers"></div></div>
+        <div class="pb-row"><label>Countdown<select id="pbCountdownSel"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="0">None</option></select></label><label class="pb-check"><input type="checkbox" id="pbStamp" checked> Date stamp</label></div>
+        <label class="caption-control">Caption<input type="text" id="pbCaption" maxlength="36" placeholder="you + me = ♡"></label>
+      </section>
+    </aside>
+  </div>
+  <section class="panel pb-result" id="pbResult" aria-labelledby="pbResultTitle"><div class="pb-result-copy"><span class="micro-label">YOUR KEEPSAKE</span><h2 id="pbResultTitle">Your strip appears <em>here.</em></h2><p id="pbResultHint">Take your shots, then tap a thumbnail to retake just that one.</p><div class="pb-thumbs" id="pbThumbs" aria-label="Your shots"></div><div class="pb-actions"><button type="button" class="btn btn-hot" id="pbDownload" disabled>↓ Download PNG</button><button type="button" class="btn btn-light" id="pbShare" hidden>↗ Share</button><button type="button" class="btn btn-outline" id="pbReset" disabled>↺ Start over</button></div><p class="control-hint">Everything happens in your browser. Nothing is uploaded unless a future event or Spotlight option is chosen by you.</p></div><div class="pb-preview-wrap"><canvas id="pbCanvas" width="10" height="10" aria-label="Photo strip preview"></canvas></div></section>
+</main>
+<footer class="site-footer"><div><span class="wordmark footer-wordmark">♥ lovebooth<span class="wordmark-star">✦</span></span><p>a little home for all our favorite moments.</p></div><a href="index.html#home" class="to-top">← Back to LoveBooth</a></footer>
+</body>
+</html>
