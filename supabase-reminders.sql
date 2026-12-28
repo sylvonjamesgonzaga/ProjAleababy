@@ -6,7 +6,8 @@ select cron.schedule('lovebooth-remind', '0 * * * *', $job$
     url := 'https://uitttmylxznpzztiaqon.supabase.co/functions/v1/remind',
     headers := jsonb_build_object('Content-Type','application/json',
       'x-cron-secret', (select cron_secret from public.lb_push_config)),
-    body := '{}'::jsonb
+    body := '{}'::jsonb,
+    timeout_milliseconds := 60000 -- the function sleeps between runs and can take over 5 seconds (the default limit) to wake
   );
 $job$);
 -- To stop it later:  select cron.unschedule('lovebooth-remind');
