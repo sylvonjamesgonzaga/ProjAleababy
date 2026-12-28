@@ -215,7 +215,7 @@ function cameraStatus(message) {
 function refreshCameraControls() {
   const running = Boolean(cameraStream && cameraStream.getVideoTracks().some(track => track.readyState === 'live'));
   safeText($('#cameraStatus'),cameraPending ? 'Opening your camera…' : cameraNote ||
-    (shooting ? 'Taking your pictures! ♡' : running ? 'Camera is ready. Smile!' : 'Camera is off'));
+    (shooting ? 'Taking your pictures! ♡' : shotData.length === 4 ? 'Not your best one? Tap a photo to retake it.' : running ? 'Camera is ready. Smile!' : 'Camera is off'));
   $('#toggleCamera').textContent = running ? 'Turn camera off' : cameraPending ? 'Opening…' : 'Turn camera on';
   $('#toggleCamera').disabled = cameraPending;
   $('#takePhotos').disabled = !running || shooting || shotData.length >= 4;
@@ -362,28 +362,97 @@ async function runCountdown(seconds) {
   if (seconds === 0) await wait(400);
   $('#cameraCountdown').hidden = true;
 }
-function renderShots() {
-  const slots = $$('.shot-slot');
-  slots.forEach((slot, idx) => {
-    slot.replaceChildren(); slot.classList.remove('is-new');
+/* The four thumbnails beside the camera. Tapping one offers to retake just that photo. */
+let pickedShot = null;
+function drawShots() {
+  $$('.shot-slot').forEach((slot, idx) => {
+    slot.replaceChildren(); slot.classList.remove('is-new', 'is-next');
     if (shotData[idx]) {
-      const img = document.createElement('img'); img.src = shotData[idx]; img.alt = `Photo ${idx + 1}`;
-      slot.append(img);
-      if(motionClips[idx]) {
-        const play=document.createElement('button');play.className='shot-live';play.textContent='▶ LIVE';
-        play.type='button';play.setAttribute('aria-label',`Play live moment ${idx+1}`);
-        play.addEventListener('click',()=>openMotion(motionClips[idx]));slot.append(play);
+      const pick = document.createElement('button'); pick.type = 'button'; pick.className = 'shot-pick';
+      pick.setAttribute('aria-label', `Photo ${idx + 1}${motionClips[idx] ? ' with live moment' : ''}. Retake or replace it`);
+      const img = document.createElement('img'); img.src = shotData[idx]; img.alt = '';
+      pick.append(img); pick.addEventListener('click', () => pickShot(pickedShot === idx ? null : idx));
+      slot.append(pick);
+      if (motionClips[idx]) {
+        const live = document.createElement('span'); live.className = 'shot-live'; live.textContent = '▶ LIVE'; live.ariaHidden = 'true';
+        slot.append(live);
       }
     } else {
       const number = document.createElement('span'); number.textContent = String(idx + 1).padStart(2, '0'); slot.append(number);
     }
   });
   safeText($('#shotCounter'), `${shotData.length} / 4`);
+  pickShot(null);
+}
+function pickShot(idx) {
+  if (idx !== null && shooting) return;
+  // Photos taken together show both people, so one phone alone can't redo them.
+  if (idx !== null && document.body.classList.contains('is-far')) { toast('These were taken together. Use “Take 4 new ones together” to redo them.'); return; }
+  pickedShot = idx;
+  $$('.shot-slot').forEach((slot, i) => {
+    slot.classList.toggle('is-picked', i === idx);
+    slot.querySelector('.shot-pick')?.setAttribute('aria-pressed', String(i === idx));
+  });
+  $('#shotTools').hidden = idx === null; $('#cameraBar').hidden = idx !== null;
+  if (idx === null) return;
+  safeText($('#shotToolsTitle'), `Photo ${idx + 1}`);
+  $('#shotPlay').hidden = !motionClips[idx];
+}
+function renderShots() {
+  drawShots();
   $('#resultPanel').hidden = true;
   stripCanvas = null; stripSerial++;
   decor = []; selectedDecor = null; renderDecor(); markStripUnsaved();
   refreshCameraControls();
 }
+/* Countdown, optional live clip, then the photo. Gives null if the camera went away meanwhile. */
+async function takeOne(message) {
+  safeText($('#cameraStatus'), message);
+  await runCountdown(Number($('#boothCountdown').value));
+  if (!cameraStream) return null;
+  const movie = $('#captureMode').value === 'motion' ? await recordMotionMoment() : null;
+  if (!cameraStream) return null; // left the booth mid-pose
+  const still = captureShot();
+  sound('shutter'); flashScreen();
+  return { still, movie };
+}
+/* Swap one photo and keep everything else, including the stickers on the strip. */
+async function replaceShot(idx, still, movie = null) {
+  shotData[idx] = still; motionClips[idx] = movie;
+  drawShots(); $$('.shot-slot')[idx].classList.add('is-new');
+  if (shotData.length === 4) await renderStrip();
+  toast(`Photo ${idx + 1} is replaced.${shotData.length === 4 ? ' Your strip is updated. ♡' : ''}`);
+}
+$('#shotRetake').addEventListener('click', async () => {
+  const idx = pickedShot; if (idx === null || shooting || cameraPending) return;
+  if (!cameraStream) await startCamera();
+  if (!cameraStream || shooting || !shotData[idx]) return;
+  shooting = true; pickShot(null); refreshCameraControls();
+  $$('.shot-slot')[idx].classList.add('is-next');
+  try {
+    const shot = await takeOne(`Photo ${idx + 1} again — get ready!`);
+    if (shot) await replaceShot(idx, shot.still, shot.movie);
+  } catch (error) { console.error(error); toast('Could not take a photo. Your old one is still here.'); }
+  finally { shooting = false; $('#cameraCountdown').hidden = true; $$('.shot-slot')[idx].classList.remove('is-next'); refreshCameraControls(); }
+});
+$('#shotPlay').addEventListener('click', () => openMotion(motionClips[pickedShot]));
+$('#shotToolsClose').addEventListener('click', () => { const slot = $$('.shot-slot')[pickedShot]; pickShot(null); slot?.querySelector('.shot-pick')?.focus(); });
+$('#shotReplace').addEventListener('click', () => $('#replacePhoto').click());
+$('#replacePhoto').addEventListener('change', async event => {
+  const file = event.target.files[0], idx = pickedShot; event.target.value = '';
+  if (!file || idx === null || shooting) return;
+  if (file.size > 15 * 1024 * 1024) { toast('Each photo must be smaller than 15 MB.'); return; }
+  const src = URL.createObjectURL(file);
+  try {
+    const still = photoFrom(await imageFromDataUrl(src));
+    if (shotData[idx] && !shooting) await replaceShot(idx, still);
+  } catch (error) { console.error(error); toast('That photo could not be opened. Try another file.'); }
+  finally { URL.revokeObjectURL(src); refreshCameraControls(); }
+});
+$('#retakeFromStrip').addEventListener('click', () => {
+  $('.camera-shell').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+  $('.shot-pick')?.focus({ preventScroll: true });
+});
 function clearShots() { if (shooting) return; shotData = []; motionClips = []; $('#uploadPhotos').value = ''; renderShots(); toast('Fresh start! Ready for new memories. ♡'); }
 $('#clearPhotos').addEventListener('click', clearShots);
 $('#takePhotos').addEventListener('click', async () => {
@@ -391,22 +460,17 @@ $('#takePhotos').addEventListener('click', async () => {
   shooting = true; refreshCameraControls();
   try {
     while (shotData.length < 4 && cameraStream) {
-      safeText($('#cameraStatus'), `Pose ${shotData.length + 1} of 4 — get ready!`);
-      await runCountdown(Number($('#boothCountdown').value));
-      if (!cameraStream) break;
-      let movie = null;
-      if($('#captureMode').value === 'motion') movie = await recordMotionMoment();
-      if (!cameraStream) break; // left the booth mid-pose
-      const still = captureShot();
-      sound('shutter'); flashScreen();
-      shotData.push(still); motionClips.push(movie);
+      $$('.shot-slot')[shotData.length].classList.add('is-next');
+      const shot = await takeOne(`Pose ${shotData.length + 1} of 4 — get ready!`);
+      if (!shot) break;
+      shotData.push(shot.still); motionClips.push(shot.movie);
       renderShots();
       $$('.shot-slot')[shotData.length - 1].classList.add('is-new');
       await wait(600);
     }
     if (shotData.length === 4) await renderStrip({ reveal: true });
   } catch (error) { console.error(error); toast('Could not take a photo. Please try again.'); }
-  finally { shooting = false; $('#cameraCountdown').hidden = true; refreshCameraControls(); }
+  finally { shooting = false; $('#cameraCountdown').hidden = true; $$('.shot-slot').forEach(slot => slot.classList.remove('is-next')); refreshCameraControls(); }
 });
 async function imageFromDataUrl(src) {
   const img = new Image();
@@ -440,6 +504,7 @@ $('#uploadPhotos').addEventListener('change', async event => {
 let decor = [];
 let selectedDecor = null;
 let stripSerial = 0;
+let stripUrl = null;
 function markStripUnsaved() {
   const button = $('#saveStrip');
   button.disabled = false; button.textContent = '☁ Save to shared scrapbook';
@@ -563,12 +628,15 @@ async function renderStrip({ reveal = false } = {}) {
     ctx.fillText(`${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}    ✦    made with love`, w / 2, footerY + 50);
     ctx.font = `${isGrid ? 50 : 42}px sans-serif`;
     ctx.fillText('♡  ✦  ♡', w / 2, isGrid ? 1074 : 2177);
-    if (serial !== stripSerial) return;
-    stripCanvas = canvas; markStripUnsaved();
+    // Encoding a strip this big in one go froze the page just as the printer started, so let the browser do it in the background.
+    const url = URL.createObjectURL(await canvasToBlob(canvas, 'image/png'));
+    if (serial !== stripSerial) { URL.revokeObjectURL(url); return; }
+    if (stripUrl) URL.revokeObjectURL(stripUrl);
+    stripUrl = url; stripCanvas = canvas; markStripUnsaved();
     $('#stripBoard').classList.toggle('is-grid', isGrid);
     $('#previewMotion').hidden = !motionClips.some(Boolean);
     $('#downloadMotion').hidden = !motionClips.some(Boolean);
-    $('#stripOutput').src = canvas.toDataURL('image/png');
+    $('#stripOutput').src = url;
     $('#resultPanel').hidden = false;
     if (reveal) {
       safeText($('#resultFeedback'), 'Your photos stay on your device unless you choose to save or share them.');
@@ -644,7 +712,7 @@ function renderMemories() {
     card.dataset.id = record.id;
     const src = record.imageUrl || null;
     if(src) {
-      const img=document.createElement('img');img.src=src;img.alt=record.title;img.loading='lazy';
+      const img=document.createElement('img');img.src=src;img.alt=record.title;img.loading='lazy';img.decoding='async';
       img.addEventListener('click',()=>showPhoto(src,record.title,record.id)); img.tabIndex=0; img.setAttribute('role','button');
       img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPhoto(src,record.title,record.id);}});
       card.append(img);

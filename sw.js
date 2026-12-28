@@ -2,7 +2,7 @@
 /* LoveBooth service worker: opens the site without a connection and shows the streak reminder.
    Site files always come from the network first, so an update is never hidden by an old copy.
    Private photos and anything else from Supabase are never stored here. */
-const CACHE = 'lovebooth-shell-1';
+const CACHE = 'lovebooth-shell-2';
 const FIXED = ['https://cdn.jsdelivr.net', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil((async () => {
