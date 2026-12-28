@@ -30,7 +30,7 @@
   function syncAccent() {
     document.documentElement.dataset.accent = palette;
     const name = palettes.find(p => p.id === palette).name;
-    ['accentCycle','mobileAccentCycle'].forEach(id => {
+    ['accentCycle'].forEach(id => {
       const el = $('#' + id);
       if (el) { el.title = 'Palette: ' + name + ' (click to change)'; el.setAttribute('aria-label','Color palette: ' + name + '. Change colors'); }
     });
@@ -42,7 +42,6 @@
     toastMessage('Palette: ' + palettes.find(p => p.id === palette).name + ' ♡');
   }
   $('#accentCycle')?.addEventListener('click',cycleAccent);
-  $('#mobileAccentCycle')?.addEventListener('click',cycleAccent);
   syncAccent();
 
   /* Non-distracting, reduced-motion-aware celebration after real actions. */
@@ -228,7 +227,7 @@
     {icon:'🎨', title:'Make everything yours', body:'Members can use Customize to edit names, photobooth defaults and private love letters. The settings are organized into three easy tabs.', page:'#scrapbook', target:'#customizeSpace', fallback:'#cloudPanel'},
     {icon:'💌', title:'Letters for every kind of day', body:'Open a little letter when you need a boost, a hug, or a reminder that someone cares about you. Below them, seal a time capsule that stays locked until the date you pick.', page:'#letters', target:'.letters-intro', fallback:'#letters-heading'},
     {icon:'♫', title:'Our little soundtrack', body:'Add Spotify favorites to the shared music list, or play a local song on your device. The music controls stay available while exploring.', page:'#music', target:'#musicAddForm', fallback:'#music-heading'},
-    {icon:'☀', title:'The look is yours!', body:'Use this toggle for light or dark mode. Choose Strawberry Blush, Lavender or Peach with the ✿ palette control. You can replay this tour anytime from the ? button.', page:'#home', target:'#themeToggle'}
+    {icon:'☀', title:'The look is yours!', body:'LoveBooth opens in dark mode. Use this toggle if you want light for now. Choose Strawberry Blush, Lavender or Peach with the ✿ palette control. You can replay this tour anytime from the ? button.', page:'#home', target:'#themeToggle'}
   ];
   const tour = $('#tourDialog');
   const focusRing = document.createElement('div');
@@ -325,9 +324,6 @@
     tourActive=true;
     tour.hidden=false;
     document.body.classList.add('tour-is-open');
-    const mobileNav=$('#mobileNav');
-    if(mobileNav)mobileNav.hidden=true;
-    $('#menuToggle')?.setAttribute('aria-expanded','false');
     moveToStep();
     $('#tourNext')?.focus({preventScroll:true});
   }
@@ -340,7 +336,7 @@
     requestAnimationFrame(()=>{const el=$(step.target)||$(step.fallback);el?.focus?.({preventScroll:true});});
   });
   ['tourClose','tourSkip'].forEach(id=>$('#'+id)?.addEventListener('click',endTour));
-  ['tourOpen','mobileTourOpen','tourStartHome'].forEach(id=>$('#'+id)?.addEventListener('click',()=>startTour()));
+  ['tourOpen','tourStartHome'].forEach(id=>$('#'+id)?.addEventListener('click',()=>startTour()));
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&tourActive){event.preventDefault();endTour();}});
   window.addEventListener('resize',queueTourPosition,{passive:true});
   window.addEventListener('scroll',queueTourPosition,{passive:true});

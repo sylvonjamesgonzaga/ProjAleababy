@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff6f5">
+  <meta name="theme-color" content="#17132a">
+  <meta name="color-scheme" content="dark light">
   <meta name="description" content="LoveBooth — a little world of pictures, play, memories, and love letters.">
   <title>LoveBooth ♡ A little world for us</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -13,31 +14,35 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700;800&amp;family=Fredoka:wght@400;500;600;700&amp;family=Press+Start+2P&amp;display=swap">
-  <link rel="stylesheet" href="style.css?v=5.2.0">
-  <link rel="stylesheet" href="lovebooth-v2.css?v=5.2.0">
-  <link rel="stylesheet" href="stickers.css?v=5.2.0">
-  <link rel="stylesheet" href="together.css?v=5.2.0">
-  <link rel="stylesheet" href="dark.css?v=5.2.0">
-  <link rel="stylesheet" href="glass.css?v=5.2.0">
+  <link rel="stylesheet" href="style.css?v=5.3.0">
+  <link rel="stylesheet" href="lovebooth-v2.css?v=5.3.0">
+  <link rel="stylesheet" href="stickers.css?v=5.3.0">
+  <link rel="stylesheet" href="together.css?v=5.3.0">
+  <link rel="stylesheet" href="dark.css?v=5.3.0">
+  <link rel="stylesheet" href="glass.css?v=5.3.0">
+  <link rel="stylesheet" href="a11y.css?v=5.3.0">
   <script>
-    /* Set the look before first paint so dark mode never flashes white. */
+    /* Every visit opens in dark mode. The header switch changes it until the tab is closed. */
     try {
-      document.documentElement.dataset.theme = localStorage.getItem('lovebooth-theme') === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = sessionStorage.getItem('lovebooth-theme') === 'light' ? 'light' : 'dark';
       document.documentElement.dataset.accent = localStorage.getItem('lovebooth-accent-v2') || 'blush';
-    } catch (error) { document.documentElement.dataset.theme = 'light'; }
+    } catch (error) { document.documentElement.dataset.theme = 'dark'; }
     document.documentElement.dataset.room = location.hash.slice(1) || 'home';
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
   <script defer src="config.js"></script>
   <script defer src="supabase-config.js"></script>
-  <script defer src="stickers.js?v=5.2.0"></script>
-  <script defer src="cloud.js?v=5.2.0"></script>
-  <script defer src="app.js?v=5.2.0"></script>
-  <script defer src="music.js?v=5.2.0"></script>
-  <script defer src="lovebooth-v2.js?v=5.2.0"></script>
-  <script defer src="together.js?v=5.2.0"></script>
+  <script defer src="stickers.js?v=5.3.0"></script>
+  <script defer src="cloud.js?v=5.3.0"></script>
+  <script defer src="app.js?v=5.3.0"></script>
+  <script defer src="music.js?v=5.3.0"></script>
+  <script defer src="lovebooth-v2.js?v=5.3.0"></script>
+  <script defer src="together.js?v=5.3.0"></script>
+  <script defer src="mobile.js?v=5.3.0"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main" id="skipLink">Skip to content</a>
+  <p class="sr-only" id="roomStatus" role="status"></p>
   <header class="site-header">
     <a href="#home" class="wordmark" aria-label="LoveBooth home"><span class="mark-heart">♥</span> lovebooth<span class="wordmark-star">✦</span></a>
     <nav class="site-nav" aria-label="Main navigation">
@@ -49,11 +54,14 @@
       <a href="#music" data-nav="music">♫ Music</a>
     </nav>
     <div class="header-utilities"><button type="button" id="themeToggle" class="utility-btn" aria-label="Switch to dark mode" title="Toggle light or dark mode">☾ <span>Dark</span></button><button type="button" id="soundToggle" class="utility-btn" aria-label="Mute sounds" title="Mute or unmute sounds">♫ <span>Sound on</span></button><button type="button" id="accentCycle" class="utility-btn accent-cycle" aria-label="Change color palette" title="Change LoveBooth accent colors">✿</button><button type="button" id="tourOpen" class="utility-btn tour-trigger" aria-label="Open LoveBooth feature tour" title="Take a guided tour">?</button></div>
-    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-controls="mobileNav" aria-expanded="false">☰</button>
   </header>
-  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
-    <a href="#home" data-nav="home">Home</a><a href="#studio" data-nav="studio">Photo booth</a><a href="#arcade" data-nav="arcade">Love arcade</a><a href="#scrapbook" data-nav="scrapbook">Scrapbook</a><a href="#letters" data-nav="letters">Letters</a>
-      <a href="#music" data-nav="music">♫ Music</a><button type="button" class="mobile-tour-btn" id="mobileTourOpen">✨ How LoveBooth works</button><button type="button" class="mobile-palette-btn" id="mobileAccentCycle">✿ Change color palette</button>
+  <nav class="tab-bar" aria-label="Rooms">
+    <a href="#home" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+    <a href="#studio" data-nav="studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Booth</span></a>
+    <a href="#arcade" data-nav="arcade"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="5.5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M17.5 14h.01"/></svg><span>Arcade</span></a>
+    <a href="#scrapbook" data-nav="scrapbook"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.5"/><path d="m5 18 5-5 3 3 3-3 4 4"/></svg><span>Scrapbook</span></a>
+    <a href="#letters" data-nav="letters"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="m4 8 8 6 8-6"/></svg><span>Letters</span></a>
+    <a href="#music" data-nav="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></a>
   </nav>
   <main id="main" tabindex="-1">
     <section data-page="home" class="page home-page" aria-labelledby="hero-title">
@@ -107,7 +115,7 @@
           <div class="camera-view">
           <div class="camera-stage" id="cameraStage">
             <video id="cameraVideo" autoplay muted playsinline aria-label="Live camera preview" hidden></video>
-            <div class="camera-placeholder" id="cameraPlaceholder"><div class="placeholder-camera">▣<span>♥</span></div><h3>Your cute face goes here!</h3><p>Switch on your camera, or upload 4 pictures instead.</p></div>
+            <div class="camera-placeholder" id="cameraPlaceholder"><div class="placeholder-camera">▣<span>♥</span></div><h3 aria-level="2">Your cute face goes here!</h3><p>Switch on your camera, or upload 4 pictures instead.</p></div>
             <div class="far-view" id="farView" hidden><span id="farWaiting">Waiting for your person…</span><img id="farPicture" alt="Live view of your partner" hidden></div>
             <div class="camera-countdown" id="cameraCountdown" hidden aria-live="assertive">3</div>
             <span class="camera-corner corner-tl"></span><span class="camera-corner corner-tr"></span><span class="camera-corner corner-bl"></span><span class="camera-corner corner-br"></span>
@@ -119,7 +127,7 @@
         </div>
         <div class="studio-sidebar">
           <div class="panel studio-controls"><h2>A little magic <em>before the flash.</em></h2>
-            <div class="control-grid"><label>Layout<select id="boothLayout"><option value="strip">Classic 4-photo strip</option><option value="grid">Square 2 × 2 collage</option></select></label><label>Filter<select id="boothFilter"><option value="natural">Natural glow</option><option value="rosy">Rosy cheeks</option><option value="vintage">Vintage film</option><option value="mono">Black & white</option><option value="dreamy">Dreamy lavender</option></select></label><label>Frame<select id="boothFrame"><option value="pink">Strawberry milk</option><option value="lilac">Lavender crush</option><option value="cream">Vanilla cream</option><option value="pixel">Pixel love</option></select></label><label>Stickers<select id="boothStickers"><option value="hearts">Little hearts ♡</option><option value="stars">Twinkly stars ✦</option><option value="bows">Cute bows 🎀</option><option value="none">No stickers</option></select></label><label>Countdown<select id="boothCountdown"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="0">No countdown</option></select></label><label>Photo mode<select id="captureMode"><option value="still">Classic photo 📷</option><option value="motion">Live moment ▶ + photo</option></select></label></div>
+            <div class="control-grid"><label>Layout<select id="boothLayout"><option value="strip">4-photo strip</option><option value="grid">2 × 2 collage</option></select></label><label>Filter<select id="boothFilter"><option value="natural">Natural glow</option><option value="rosy">Rosy cheeks</option><option value="vintage">Vintage film</option><option value="mono">Black & white</option><option value="dreamy">Dreamy lavender</option></select></label><label>Frame<select id="boothFrame"><option value="pink">Strawberry milk</option><option value="lilac">Lavender crush</option><option value="cream">Vanilla cream</option><option value="pixel">Pixel love</option></select></label><label>Stickers<select id="boothStickers"><option value="hearts">Little hearts ♡</option><option value="stars">Twinkly stars ✦</option><option value="bows">Cute bows 🎀</option><option value="none">No stickers</option></select></label><label>Countdown<select id="boothCountdown"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="0">No countdown</option></select></label><label>Photo mode<select id="captureMode"><option value="still">Classic photo 📷</option><option value="motion">Live moment ▶</option></select></label></div>
             <label class="caption-control">A little caption<input type="text" id="boothCaption" maxlength="42" value="you + me = ♡" placeholder="Our kind of magic"></label>
             <div class="booth-buttons"><button type="button" class="btn btn-hot" id="takePhotos" disabled>✦ Take 4 photos</button><button type="button" class="btn btn-outline" id="clearPhotos">↺ Start over</button></div>
             <label class="upload-button" for="uploadPhotos">📁 No camera? Upload 4 photos instead <input type="file" id="uploadPhotos" accept="image/*" multiple></label>
@@ -145,6 +153,7 @@
 
     <section data-page="scrapbook" class="page scrapbook-page" hidden aria-labelledby="scrap-heading">
       <div class="page-heading scrapbook-heading"><h1 id="scrap-heading">The little things <em>stay.</em></h1><p>Our favorite photos live here. New memories sync between us when we're signed in. ♡</p></div>
+      <div class="jump-row" role="group" aria-label="Jump to"><button type="button" class="btn btn-light" data-jump=".memory-wall">Our photos</button><button type="button" class="btn btn-light" data-jump=".memory-add">Add a photo</button><button type="button" class="btn btn-light" data-jump="#pocketPanel">Reminders</button></div>
       <section class="couple-cloud panel" id="cloudPanel" aria-labelledby="spaceHeaderName">
         <div class="space-cloud-heading"><div><span class="micro-label">☁ PRIVATE SHARED SPACES</span><h2 id="spaceHeaderName">Our Little Space</h2><p id="cloudStatus" role="status">Create or join your private space. No email needed.</p></div><span class="space-lock-icon" aria-hidden="true">🔒</span></div>
         <div id="spaceGate"><div class="start-here-card"><strong>♡ Start here: make your private space</strong><p>1. Create a space and choose a password. 2. Copy the invite for your partner. 3. Come back here to save photos, customize the quiz, and grow a shared streak.</p><p>Already invited? Select <b>Join a space</b> and enter the ID and password you received.</p></div>
@@ -187,7 +196,7 @@
     <section data-page="letters" class="page letters-page" hidden aria-labelledby="letters-heading">
       <div class="page-heading"><h1 id="letters-heading">Open when <em>you need me.</em></h1><p>Little pockets of love for every kind of day. Pick the one that feels right.</p></div>
       <div class="letters-intro"><span>✉</span><p>Sometimes the right words arrive in a tiny envelope. Go ahead, this one's yours.</p><span>✧</span></div>
-      <div class="letter-grid" id="letterGrid"></div>
+      <h2 class="sr-only">Letters to open</h2><div class="letter-grid" id="letterGrid"></div>
       <section class="capsules" aria-labelledby="capsulesTitle">
         <div class="wall-heading"><h2 id="capsulesTitle">Time <em>capsules</em></h2><button type="button" class="btn btn-hot btn-small" id="capsuleNew">Seal a letter</button></div>
         <p class="capsule-lead">Write now, open later. The words stay locked until the date you choose, even for the clever ones who go looking.</p>

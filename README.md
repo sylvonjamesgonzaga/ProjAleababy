@@ -99,6 +99,8 @@ stickers.css               Room colours, stickers, printer, letters, page transi
 together.js / together.css The six shared features: question, capsules, comments, far booth, reminders, recap
 sw.js / manifest / icons/  Install on a phone, offline start, reminder notification
 dark.css                   The whole dark palette in one place (loads after everything)
+glass.css                  Liquid glass look
+a11y.css / mobile.js       Bottom tab bar, phone layout, tap sizes, keyboard helpers
 stickers.js                Sticker art plus drag-and-drop, shared by home page, strips and confetti
 lovebooth-v2.js            Tour, flavors, cover photos, hearts, home page stickers
 music.js                   Mini record player
@@ -131,9 +133,17 @@ README.md                  This guide
 
 ## Dark mode
 
+Every visit opens in dark mode. The header switch changes to light until that tab is closed.
+
 `dark.css` owns every dark colour. All grounds and panels share one midnight-violet hue and get lighter
 as they come forward; pink leads, and each room adds one pastel accent. To adjust it, change the `--d-*`,
 `--lead` and `--room` values at the top of that file.
+
+## Phones and accessibility
+
+- At 1020px wide or less, every room is in the bar at the bottom of the screen.
+- At 820px or less, `mobile.js` puts the camera first in the booth and the photos first in the scrapbook.
+- Keep text at 12px or more and anything tappable at about 44px.
 
 ## ♫ Mini vinyl music player (private beta)
 

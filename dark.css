@@ -30,13 +30,13 @@ html:root[data-theme=dark][data-room=letters]{--room:#FFE08F}
 html:root[data-theme=dark][data-room=music]{--room:#CDB5FF}
 
 /* frame */
-html:root[data-theme=dark] .site-header,html:root[data-theme=dark] .mobile-nav{background:#1B1630;border-color:var(--d-line)}
+html:root[data-theme=dark] .site-header{background:#1B1630;border-color:var(--d-line)}
 html:root[data-theme=dark] .site-footer{background:#130F24;border-color:var(--d-line)}
-html:root[data-theme=dark] .site-nav a,html:root[data-theme=dark] .mobile-nav a{color:var(--d-soft)}
+html:root[data-theme=dark] .site-nav a{color:var(--d-soft)}
 html:root[data-theme=dark] .site-nav a:hover{background:var(--d-raised);color:var(--d-text)}
-html:root[data-theme=dark] .site-nav a.is-active,html:root[data-theme=dark] .mobile-nav a.is-active{background:var(--d-hover);color:var(--room)}
-html:root[data-theme=dark] .utility-btn,html:root[data-theme=dark] .menu-toggle,html:root[data-theme=dark] .icon-btn,html:root[data-theme=dark] .mobile-tour-btn,html:root[data-theme=dark] .mobile-palette-btn,html:root[data-theme=dark] .btn-light,html:root[data-theme=dark] .btn-outline{background:var(--d-raised);color:var(--d-text);border-color:var(--d-line)}
-html:root[data-theme=dark] :is(.utility-btn,.menu-toggle,.icon-btn,.btn-light,.btn-outline):is(:hover,:focus-visible):not(:disabled){background:var(--d-hover);color:var(--d-text)}
+html:root[data-theme=dark] .site-nav a.is-active{background:var(--d-hover);color:var(--room)}
+html:root[data-theme=dark] .utility-btn,html:root[data-theme=dark] .icon-btn,html:root[data-theme=dark] .btn-light,html:root[data-theme=dark] .btn-outline{background:var(--d-raised);color:var(--d-text);border-color:var(--d-line)}
+html:root[data-theme=dark] :is(.utility-btn,.icon-btn,.btn-light,.btn-outline):is(:hover,:focus-visible):not(:disabled){background:var(--d-hover);color:var(--d-text)}
 html:root[data-theme=dark] .wordmark-star{color:var(--violet)}
 html:root[data-theme=dark] .to-top,html:root[data-theme=dark] .footer-note,html:root[data-theme=dark] .site-footer p{color:var(--d-soft)}
 

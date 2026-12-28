@@ -18,7 +18,9 @@ function toast(message) {
 }
 function safeText(el, txt) { if (el) el.textContent = String(txt ?? ''); }
 /* Dark mode & WebAudio effects: entirely opt-in through browser interaction. */
-let darkMode = store.get('lovebooth-theme') === 'dark';
+/* Dark unless light was picked during this visit. */
+let darkMode = true;
+try { darkMode = sessionStorage.getItem('lovebooth-theme') !== 'light'; } catch (error) { /* storage is optional */ }
 let muted = store.get('lovebooth-muted') === 'yes';
 let audioContext = null;
 function sound(name = 'tap') {
@@ -62,7 +64,7 @@ function syncSound() {
   $('#soundToggle').innerHTML = muted ? '♩ <span>Muted</span>' : '♫ <span>Sound on</span>';
   $('#soundToggle').setAttribute('aria-label',muted?'Unmute sounds':'Mute sounds');
 }
-$('#themeToggle').addEventListener('click',()=>{darkMode=!darkMode;store.set('lovebooth-theme',darkMode?'dark':'light');syncTheme();sound('tap');});
+$('#themeToggle').addEventListener('click',()=>{darkMode=!darkMode;try{sessionStorage.setItem('lovebooth-theme',darkMode?'dark':'light');}catch(error){}syncTheme();sound('tap');});
 $('#soundToggle').addEventListener('click',()=>{muted=!muted;store.set('lovebooth-muted',muted?'yes':'no');syncSound();if(!muted)sound('point');});
 syncTheme();syncSound();
 const pageTitles = { home:'LoveBooth ♡ A little world for us', studio:'Photo booth', arcade:'Love arcade', scrapbook:'Scrapbook', letters:'Letters', music:'Music' };
@@ -84,12 +86,11 @@ function showPage(name) {
   });
   document.documentElement.dataset.room = name;
   document.title = name === 'home' ? pageTitles.home : `${pageTitles[name]} · LoveBooth`;
-  $('#mobileNav').hidden = true;
-  $('#menuToggle').setAttribute('aria-expanded', 'false');
-  $('#menuToggle').setAttribute('aria-label', 'Open navigation');
   window.scrollTo({ top: 0, behavior: 'instant' });
   // The link that was used may be on the page that just closed; keep keyboard focus in view.
   if (currentPage && !document.activeElement?.getClientRects().length) $('#main').focus({ preventScroll: true });
+  // Say the room's name to screen readers, since the address is all that changes.
+  if (currentPage && currentPage !== name) $('#roomStatus').textContent = (pageTitles[name] === pageTitles.home ? 'Home' : pageTitles[name]) + ' opened';
   currentPage = name;
 }
 function navigate() {
@@ -106,19 +107,7 @@ function navigate() {
   const change = document.startViewTransition(() => showPage(name));
   change.ready.catch(() => {}); change.finished.catch(() => {});
 }
-$('#menuToggle').addEventListener('click', () => {
-  const shouldOpen = $('#mobileNav').hidden;
-  $('#mobileNav').hidden = !shouldOpen;
-  $('#menuToggle').setAttribute('aria-expanded', String(shouldOpen));
-  $('#menuToggle').setAttribute('aria-label', shouldOpen ? 'Close navigation' : 'Open navigation');
-});
 window.addEventListener('hashchange', navigate);
-window.addEventListener('resize', () => {
-  if (window.innerWidth > 1020) {
-    $('#mobileNav').hidden = true;
-    $('#menuToggle').setAttribute('aria-expanded', 'false');
-  }
-});
 safeText($('#herNameHero'), conf.herName || 'cutie');
 safeText($('#yourNameSignature'), conf.yourName || 'your favorite person');
 safeText($('#footerYear'), String(new Date().getFullYear()));
