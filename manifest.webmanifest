@@ -1,0 +1,20 @@
+{
+  "name": "LoveBooth",
+  "short_name": "LoveBooth",
+  "description": "A little world of pictures, play, memories and love letters.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFEAF3",
+  "theme_color": "#FFEAF3",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Photo booth", "url": "./#studio" },
+    { "name": "Letters", "url": "./#letters" }
+  ]
+}

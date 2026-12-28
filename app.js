@@ -189,13 +189,13 @@ function applyFilterByHand(ctx, width, height, css) {
   ctx.putImageData(image, 0, 0);
 }
 /* One 4:3 photo with the chosen filter baked in. */
-function photoFrom(source, mirrored = false) {
-  const canvas = document.createElement('canvas'); canvas.width = 840; canvas.height = 630;
+function photoFrom(source, mirrored = false, w = 840, h = 630, quality = .9) {
+  const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d');
   if (canvasFilterWorks) ctx.filter = currentFilters();
-  coverDraw(ctx, source, 0, 0, 840, 630, mirrored);
-  if (!canvasFilterWorks) applyFilterByHand(ctx, 840, 630, currentFilters());
-  return canvas.toDataURL('image/jpeg', .9);
+  coverDraw(ctx, source, 0, 0, w, h, mirrored);
+  if (!canvasFilterWorks) applyFilterByHand(ctx, w, h, currentFilters());
+  return canvas.toDataURL('image/jpeg', quality);
 }
 function currentFilters() { return filterCss[$('#boothFilter').value] || 'none'; }
 function updateCameraAppearance() {
@@ -645,8 +645,8 @@ function renderMemories() {
     const src = record.imageUrl || null;
     if(src) {
       const img=document.createElement('img');img.src=src;img.alt=record.title;img.loading='lazy';
-      img.addEventListener('click',()=>showPhoto(src,record.title)); img.tabIndex=0; img.setAttribute('role','button');
-      img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPhoto(src,record.title);}});
+      img.addEventListener('click',()=>showPhoto(src,record.title,record.id)); img.tabIndex=0; img.setAttribute('role','button');
+      img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPhoto(src,record.title,record.id);}});
       card.append(img);
     }
     if(record.motionUrl) {
@@ -934,14 +934,15 @@ function renderFeaturedCloud() {
     const caption=document.createElement('figcaption');caption.textContent=displayTitle(item);
     const button=document.createElement('button');button.type='button';button.className='featured-open';
     button.setAttribute('aria-label',`View ${displayTitle(item)}`);
-    button.addEventListener('click',()=>showPhoto(item.imageUrl,displayTitle(item)));
+    button.addEventListener('click',()=>showPhoto(item.imageUrl,displayTitle(item),item.id));
     figure.append(img,caption,button);grid.append(figure);
   });
 }
-function showPhoto(url,title='Our little moment ♡') {
+function showPhoto(url,title='Our little moment ♡',id=null) {
   safeText($('#photoDialogTitle'),title);
   $('#photoDialogImage').src=url;$('#photoDialogImage').alt=title;
   $('#photoDialog').showModal();sound('tap');
+  window.dispatchEvent(new CustomEvent('lovebooth:photo',{detail:id}));
 }
 $('#photoDialogClose').addEventListener('click',()=>$('#photoDialog').close());
 $('#photoDialog').addEventListener('close',()=>$('#photoDialogImage').removeAttribute('src'));

@@ -7,13 +7,17 @@
   <meta name="description" content="LoveBooth — a little world of pictures, play, memories, and love letters.">
   <title>LoveBooth ♡ A little world for us</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="LoveBooth">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700;800&amp;family=Fredoka:wght@400;500;600;700&amp;family=Press+Start+2P&amp;display=swap">
-  <link rel="stylesheet" href="style.css?v=4.0.0">
-  <link rel="stylesheet" href="lovebooth-v2.css?v=4.0.0">
-  <link rel="stylesheet" href="stickers.css?v=4.0.0">
-  <link rel="stylesheet" href="dark.css?v=4.0.0">
+  <link rel="stylesheet" href="style.css?v=5.0.0">
+  <link rel="stylesheet" href="lovebooth-v2.css?v=5.0.0">
+  <link rel="stylesheet" href="stickers.css?v=5.0.0">
+  <link rel="stylesheet" href="together.css?v=5.0.0">
+  <link rel="stylesheet" href="dark.css?v=5.0.0">
   <script>
     /* Set the look before first paint so dark mode never flashes white. */
     try {
@@ -25,11 +29,12 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
   <script defer src="config.js"></script>
   <script defer src="supabase-config.js"></script>
-  <script defer src="stickers.js?v=4.0.0"></script>
-  <script defer src="cloud.js?v=4.0.0"></script>
-  <script defer src="app.js?v=4.0.0"></script>
-  <script defer src="music.js?v=4.0.0"></script>
-  <script defer src="lovebooth-v2.js?v=4.0.0"></script>
+  <script defer src="stickers.js?v=5.0.0"></script>
+  <script defer src="cloud.js?v=5.0.0"></script>
+  <script defer src="app.js?v=5.0.0"></script>
+  <script defer src="music.js?v=5.0.0"></script>
+  <script defer src="lovebooth-v2.js?v=5.0.0"></script>
+  <script defer src="together.js?v=5.0.0"></script>
 </head>
 <body>
   <div class="top-ribbon" aria-hidden="true">♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU</div>
@@ -71,6 +76,15 @@
         <p class="hero-hint">Psst, you can drag the stickers. <button type="button" class="text-link" id="resetStickers" hidden>Put them back</button></p>
       </div>
       <div class="little-banner"><span>✿</span> not just a website. a whole bunch of reasons to smile. <span>✿</span></div>
+      <section class="daily panel" id="dailyPanel" aria-labelledby="dailyQuestion">
+        <i class="daily-art" data-sticker="smile" aria-hidden="true"></i>
+        <span class="micro-label">QUESTION OF THE DAY</span>
+        <h2 id="dailyQuestion">What tiny thing made you smile today?</h2>
+        <form id="dailyForm" hidden><textarea id="dailyAnswer" aria-labelledby="dailyQuestion" maxlength="500" rows="2" required placeholder="Be honest, or be silly"></textarea><button class="btn btn-hot" type="submit">Seal my answer</button></form>
+        <div class="answer-list" id="dailyAnswers"></div>
+        <p class="control-hint" id="dailyStatus" role="status"></p>
+        <details id="dailyPast" hidden><summary>Look back at our answers</summary><div id="dailyPastList"></div></details>
+      </section>
       <div class="section-intro home-section-intro"><span class="micro-label">PICK YOUR HAPPY PLACE</span><h2>What shall we do <em>today?</em></h2><p>There's no right way to explore. Just follow the hearts.</p></div>
       <div class="feature-grid">
         <a href="#studio" class="feature-card feature-studio"><span class="feature-number">01 / SNAP</span><div class="feature-illustration" aria-hidden="true"><div class="tiny-strip"><span>♥</span><span>✧</span><span>☺</span></div><i data-sticker="camera"></i></div><h3>Strike a pose!</h3><p>Your very own photo booth, with cute strips, filters, and stickers.</p><span class="feature-link">Open the booth ↗</span></a>
@@ -82,12 +96,18 @@
 
     <section data-page="studio" class="page studio-page" hidden aria-labelledby="studio-heading">
       <div class="page-heading"><span class="micro-label">✿ ROOM 01 / THE PHOTO BOOTH</span><h1 id="studio-heading">Say <em>cheeeese!</em> <span aria-hidden="true">📷</span></h1><p>Take four photos, make them cute, and take a little piece of today home.</p></div>
+      <section class="far-panel panel" id="farPanel" aria-labelledby="farTitle">
+        <i data-sticker="butterfly" aria-hidden="true"></i>
+        <div class="far-copy"><h2 id="farTitle">Far apart today?</h2><p id="farStatus" role="status">Both of you open this page and tap the button.</p></div>
+        <div class="far-actions"><button type="button" class="btn btn-hot" id="farJoin">Meet in the booth</button><button type="button" class="btn btn-hot" id="farShoot" hidden disabled>✦ Take 4 together</button><button type="button" class="btn btn-outline" id="farLeave" hidden>Leave</button></div>
+      </section>
       <div class="booth-layout">
         <div class="camera-shell">
           <div class="camera-shell-top"><span><i class="on-air"></i> LIVE CAMERA</span><span>LOVEBOOTH / 01</span></div>
           <div class="camera-stage" id="cameraStage">
             <video id="cameraVideo" autoplay muted playsinline aria-label="Live camera preview" hidden></video>
             <div class="camera-placeholder" id="cameraPlaceholder"><div class="placeholder-camera">▣<span>♥</span></div><h3>Your cute face goes here!</h3><p>Switch on your camera, or upload 4 pictures instead.</p></div>
+            <div class="far-view" id="farView" hidden><span id="farWaiting">Waiting for your person…</span><img id="farPicture" alt="Live view of your partner" hidden></div>
             <div class="camera-countdown" id="cameraCountdown" hidden aria-live="assertive">3</div>
             <span class="camera-corner corner-tl"></span><span class="camera-corner corner-tr"></span><span class="camera-corner corner-bl"></span><span class="camera-corner corner-br"></span>
           </div>
@@ -151,15 +171,26 @@
         </div>
       </section>
       <div class="streak-banner panel"><i class="streak-flame" data-sticker="flame"></i><div><span class="micro-label">OUR PHOTOBOOTH STREAK</span><strong id="streakCount">—</strong><p id="streakMessage">Join a space, then save a photobooth strip each day to grow your shared streak.</p></div><span class="streak-heart">♡</span></div>
+      <section class="pocket-panel panel" id="pocketPanel" aria-label="LoveBooth on your phone">
+        <i data-sticker="camera" aria-hidden="true"></i>
+        <div><h2>Keep us in your pocket</h2><p id="installHint">Add LoveBooth to your home screen.</p><button type="button" class="btn btn-light" id="installApp" hidden>Install LoveBooth</button></div>
+        <div><h2>Never lose the streak</h2><p>A small nudge if nobody has made a strip yet.</p><div class="reminder-row"><label>Around<select id="reminderHour"></select></label><button type="button" class="btn btn-light" id="reminderToggle">Remind me daily</button></div><p class="control-hint" id="reminderStatus" role="status"></p></div>
+      </section>
       <div class="featured-gallery panel" id="featuredGallery" hidden><div class="wall-heading"><h2>Some of <em>our favorite moments</em> ♡</h2><span class="micro-label">PRIVATE TO THIS SPACE</span></div><div class="featured-grid" id="featuredGrid"></div><p class="control-hint">Only space members can view these cloud images. Photos are not bundled into public website files.</p></div>
       <div class="scrapbook-layout"><div class="memory-add panel"><div class="panel-top"><span class="micro-label">ADD A LITTLE MEMORY</span><span>✦</span></div><h2>Let's make <em>a page.</em></h2><form id="memoryForm"><label>Picture<input id="memoryPhoto" type="file" accept="image/*" required></label><label>What should we call this memory?<input id="memoryTitle" maxlength="85" type="text" required placeholder="e.g. Our favorite little afternoon"></label><label>When was it? <span class="muted">(optional)</span><input id="memoryDate" type="date"></label><button class="btn btn-hot" type="submit">♡ Add to our scrapbook</button><p id="memoryFormStatus" role="status" class="control-hint"></p></form><div class="privacy-sticker">🔒 Your choice <small>Your uploads are private and visible only to people in this space. Join or create a space before saving.</small></div></div>
-      <div class="memory-wall"><div class="wall-heading"><h2>Our <em>shared gallery</em> <span id="memoryCount">(0)</span></h2><button type="button" class="btn btn-hot btn-small" id="jumpAddMemory">＋ Add a memory</button></div><div class="memory-grid" id="memoryGrid"><div class="memory-empty"><div class="empty-doodle">♡<span>✿</span></div><h3>Waiting for our first memory...</h3><p>Add your favorite photo or save one from the photobooth.</p><a href="#studio" class="text-link">Make a photostrip first ↗</a></div></div></div></div>
+      <div class="memory-wall"><div class="wall-heading"><h2>Our <em>shared gallery</em> <span id="memoryCount">(0)</span></h2><div class="wall-actions"><button type="button" class="btn btn-light btn-small" id="recapOpen">Monthly recap</button> <button type="button" class="btn btn-hot btn-small" id="jumpAddMemory">＋ Add a memory</button></div></div><div class="memory-grid" id="memoryGrid"><div class="memory-empty"><div class="empty-doodle">♡<span>✿</span></div><h3>Waiting for our first memory...</h3><p>Add your favorite photo or save one from the photobooth.</p><a href="#studio" class="text-link">Make a photostrip first ↗</a></div></div></div></div>
     </section>
 
     <section data-page="letters" class="page letters-page" hidden aria-labelledby="letters-heading">
       <div class="page-heading"><span class="micro-label">💌 ROOM 04 / JUST IN CASE YOU NEED IT</span><h1 id="letters-heading">Open when <em>you need me.</em></h1><p>Little pockets of love for every kind of day. Pick the one that feels right.</p></div>
       <div class="letters-intro"><span>✉</span><p>Sometimes the right words arrive in a tiny envelope. Go ahead, this one's yours.</p><span>✧</span></div>
       <div class="letter-grid" id="letterGrid"></div>
+      <section class="capsules" aria-labelledby="capsulesTitle">
+        <div class="wall-heading"><h2 id="capsulesTitle">Time <em>capsules</em></h2><button type="button" class="btn btn-hot btn-small" id="capsuleNew">Seal a letter</button></div>
+        <p class="capsule-lead">Write now, open later. The words stay locked until the date you choose, even for the clever ones who go looking.</p>
+        <div class="capsule-grid" id="capsuleGrid"></div>
+        <p class="control-hint" id="capsuleStatus" role="status"></p>
+      </section>
       <div class="letter-signoff">sealed with so much love <span>♡</span></div>
     </section>
     <section data-page="music" class="page music-page" hidden aria-labelledby="music-heading">
@@ -239,10 +270,22 @@
     </div>
   </aside>
   <footer class="site-footer"><div><span class="wordmark footer-wordmark">♥ lovebooth<span class="wordmark-star">✦</span></span><p>a little home for all our favorite moments.</p></div><div class="footer-note">handmade with ♡ and probably too many hearts. <span id="footerYear"></span></div><a href="#home" class="to-top">↑ Back to the top</a></footer>
-  <dialog id="letterDialog" class="letter-dialog" aria-labelledby="dialogTitle"><div class="envelope-back" aria-hidden="true"></div><div class="letter-paper"><button type="button" class="dialog-close" id="letterClose" aria-label="Close letter">×</button><div class="dialog-icon">💌</div><span class="micro-label">OPENED WITH LOVE</span><h2 id="dialogTitle">For you</h2><p id="dialogBody"></p><span class="dialog-signature" id="dialogSignature">Always, me ♡</span></div><div class="envelope-front" aria-hidden="true"></div><div class="envelope-flap" aria-hidden="true"></div></dialog>
+  <dialog id="letterDialog" class="letter-dialog" aria-labelledby="dialogTitle"><div class="envelope-back" aria-hidden="true"></div><div class="letter-paper"><button type="button" class="dialog-close" id="letterClose" aria-label="Close letter">×</button><div class="dialog-icon">💌</div><span class="micro-label">OPENED WITH LOVE</span><h2 id="dialogTitle">For you</h2><p id="dialogBody"></p><span class="dialog-signature" id="dialogSignature">Always, me ♡</span><button type="button" id="capsuleRemove" hidden>Remove this capsule</button></div><div class="envelope-front" aria-hidden="true"></div><div class="envelope-flap" aria-hidden="true"></div></dialog>
   <dialog id="motionDialog" class="love-dialog motion-dialog" aria-labelledby="motionTitle"><button type="button" class="dialog-close" id="motionClose" aria-label="Close live moment">×</button><h2 id="motionTitle">A moment <em>in motion ♡</em></h2><video id="motionPlayer" playsinline controls preload="metadata"></video><p>A little moving memory, captured beside the still photo.</p></dialog>
   <dialog id="quizEditDialog" class="love-dialog quiz-editor" aria-labelledby="quizEditTitle"><button class="dialog-close" id="quizEditClose" aria-label="Close quiz editor">×</button><h2 id="quizEditTitle">Make it <em>our quiz.</em></h2><p>Add questions, 3 answers, and pick the correct one. Changes sync privately for everyone in your current space.</p><div id="quizEditRows"></div><div class="quiz-edit-actions"><button type="button" class="btn btn-light" id="addQuizQuestion">＋ Question</button><button type="button" class="btn btn-hot" id="saveQuizQuestions">♡ Save our quiz</button></div><p id="quizEditStatus" role="status"></p></dialog>
-  <dialog id="photoDialog" class="love-dialog memory-photo-dialog" aria-labelledby="photoDialogTitle"><button class="dialog-close" id="photoDialogClose" aria-label="Close photo">×</button><h2 id="photoDialogTitle">Our little moment ♡</h2><img id="photoDialogImage" alt="Enlarged scrapbook photo"></dialog>
+  <dialog id="photoDialog" class="love-dialog memory-photo-dialog" aria-labelledby="photoDialogTitle"><button class="dialog-close" id="photoDialogClose" aria-label="Close photo">×</button><h2 id="photoDialogTitle">Our little moment ♡</h2><img id="photoDialogImage" alt="Enlarged scrapbook photo">
+    <div id="photoTalk" hidden><div class="photo-reactions" id="photoReactions" role="group" aria-label="React to this photo"></div><ul class="photo-comments" id="photoComments" aria-label="Comments"></ul><form class="photo-comment-form" id="photoCommentForm"><input id="photoCommentInput" aria-label="Your comment" maxlength="300" required autocomplete="off" placeholder="Say something sweet"><button class="btn btn-hot" type="submit">Send</button></form></div></dialog>
+  <dialog id="whoDialog" class="love-dialog" aria-labelledby="whoTitle"><button type="button" class="dialog-close" data-dialog-close aria-label="Close">×</button><h2 id="whoTitle">Who’s holding this phone?</h2><p>We put this name on what you write. You only pick it once on this device.</p><div class="who-names" id="whoNames"></div><form id="whoForm" class="together-fields"><label>Another name<input id="whoInput" maxlength="40" required autocomplete="off" placeholder="e.g. Sunshine"></label><button class="btn btn-hot" type="submit">Use this name</button></form></dialog>
+  <dialog id="capsuleDialog" class="love-dialog" aria-labelledby="capsuleDialogTitle"><button type="button" class="dialog-close" data-dialog-close aria-label="Close">×</button><h2 id="capsuleDialogTitle">Seal a letter</h2><p>Once it is sealed, nobody can change the words or the date. You can still reread it or remove it.</p>
+    <form id="capsuleForm" class="together-fields">
+      <label>Write on the envelope<input id="capsuleTitle" maxlength="60" required autocomplete="off" placeholder="e.g. For our third year"></label>
+      <label>Your letter<textarea id="capsuleBody" rows="6" maxlength="4000" required placeholder="Dear future us,"></textarea></label>
+      <div class="chip-row" id="capsuleDates" role="group" aria-label="Quick dates"></div>
+      <label>Opens on<input id="capsuleOpens" type="datetime-local" required></label>
+      <fieldset class="capsule-colors"><legend>Envelope</legend><label style="--swatch:#FFC9E0"><input type="radio" name="capsuleColor" value="pink" aria-label="Pink" checked><span></span></label><label style="--swatch:#A5EBF4"><input type="radio" name="capsuleColor" value="blue" aria-label="Blue"><span></span></label><label style="--swatch:#FFDC7A"><input type="radio" name="capsuleColor" value="yellow" aria-label="Yellow"><span></span></label><label style="--swatch:#CDB6FF"><input type="radio" name="capsuleColor" value="purple" aria-label="Purple"><span></span></label><label style="--swatch:#FFF6E3"><input type="radio" name="capsuleColor" value="cream" aria-label="Cream"><span></span></label><label style="--swatch:#FF9FB5"><input type="radio" name="capsuleColor" value="rose" aria-label="Rose"><span></span></label></fieldset>
+      <button class="btn btn-hot" type="submit">Seal it</button><p class="control-hint" id="capsuleFormStatus" role="status"></p>
+    </form></dialog>
+  <dialog id="recapDialog" class="love-dialog recap-dialog" aria-labelledby="recapTitle"><button type="button" class="dialog-close" data-dialog-close aria-label="Close">×</button><h2 id="recapTitle">Our month on paper</h2><div class="recap-tools"><select id="recapMonth" aria-label="Month"></select><button type="button" class="btn btn-hot" id="recapPrint">Print this month</button></div><p class="control-hint" id="recapStatus" role="status"></p><div class="recap-frame" tabindex="0" role="region" aria-label="Recap preview"><div class="recap-sheet" id="recapSheet"></div></div></dialog>
   <dialog id="spaceSettingsDialog" class="love-dialog space-settings-dialog" aria-labelledby="spaceSettingsTitle">
     <button type="button" id="spaceSettingsClose" class="dialog-close" aria-label="Close space customization">×</button>
     <h2 id="spaceSettingsTitle">Make this space <em>yours ♡</em></h2>

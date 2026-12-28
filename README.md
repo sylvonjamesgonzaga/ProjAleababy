@@ -35,6 +35,33 @@ Deploy with **JWT verification enabled** (the normal/default setting). **Do not*
 
 The function checks an authenticated Supabase session, hashes the group password with PBKDF2-SHA256 (220,000 iterations and a random salt), and accepts `create` / `join` actions. It adds the requesting device to `space_members` only after the correct password. Wrong-password attempts are limited per device identity.
 
+## Step 2b — Together features (question of the day, time capsules, comments, long-distance booth, recap)
+
+1. Open **SQL Editor** → **New query**, paste all of `supabase-together.sql` and run it **once**. It only adds tables whose names start with `lb_`; it does not change existing spaces, photos or settings.
+2. Reload the site. Until this has run, the new sections say that a database update is needed and everything else keeps working.
+
+What the database enforces, not just the page:
+
+- A time capsule's words cannot be read before their date, except by the device that wrote them. Nobody can edit a capsule or move its date.
+- You cannot read another person's answer for today until you have answered. Older days open for everyone in the space.
+- Reactions, comments and answers are visible only inside their space. You can remove only your own comments and reactions.
+- The long-distance booth uses a private realtime channel that only members of the space can join. Its pictures are sent between the two phones and are not stored until someone saves the strip.
+
+Each device is asked once whose it is, because sign-ins are anonymous. That name is a label, not proof of identity.
+
+### Reminders (optional)
+
+The streak reminder needs a server to send it, so it has two more steps:
+
+1. Run `supabase functions deploy remind --no-verify-jwt`. The function makes its own signing key on first use and keeps it in a table browsers cannot read.
+2. In **Database → Extensions** enable `pg_cron` and `pg_net`, then run `supabase-reminders.sql`. If you use your own project, change the address inside it first.
+
+At the chosen hour, a phone is nudged only if its space has no photo strip that day (Manila time, like the streak). On iPhone, reminders work only after LoveBooth is added to the home screen (iOS 16.4 or newer). The push itself is empty, so nothing private passes through Apple, Google or Mozilla.
+
+### Install and offline
+
+`manifest.webmanifest`, `icons/` and `sw.js` make the site installable. The service worker always tries the network first, so updates show up straight away, and it never stores private photos.
+
 ## Step 3 — Connect the static website to Supabase
 
 Open `supabase-config.js`, then replace only the **Project URL** and **Publishable Key** (`sb_publishable_...`) placeholders. The key is deliberately public and safe with RLS. Do not use an `sb_secret_...` or service-role key here.
@@ -69,6 +96,8 @@ index.html                 Static responsive UI with create/join/switch space co
 style.css                  Base layout, light/dark themes, responsive rules
 lovebooth-v2.css           V2 additions: tour, tabs, cover photos, flavors
 stickers.css               Room colours, stickers, printer, letters, page transitions
+together.js / together.css The six shared features: question, capsules, comments, far booth, reminders, recap
+sw.js / manifest / icons/  Install on a phone, offline start, reminder notification
 dark.css                   The whole dark palette in one place (loads after everything)
 stickers.js                Sticker art plus drag-and-drop, shared by home page, strips and confetti
 lovebooth-v2.js            Tour, flavors, cover photos, hearts, home page stickers

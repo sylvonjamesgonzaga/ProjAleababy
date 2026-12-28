@@ -168,3 +168,26 @@ html:root[data-theme=dark] :is(.love-dialog,.letter-dialog,.game-dialog,.tour-di
 html:root[data-theme=dark] .game-card .game-scoreline.game-scoreline{background:var(--d-ground)}
 html:root[data-theme=dark] .mini-player-kicker{color:var(--lead)}
 html:root[data-theme=dark] .dragon-headline{background:var(--d-ground);color:var(--d-text)}
+
+/* together: question, capsules, reactions, far booth, install */
+html:root[data-theme=dark] :is(.daily,.far-panel,.pocket-panel){background:var(--d-panel);box-shadow:none}
+html:root[data-theme=dark] :is(.together-fields label,.capsule-colors legend,.reminder-row label){color:var(--d-text)}
+html:root[data-theme=dark] :is(.together-fields,.daily,.photo-comment-form) :is(input:not([type=radio]),textarea),html:root[data-theme=dark] :is(.reminder-row select,#recapMonth){background:var(--d-ground);color:var(--d-text);border-color:var(--d-edge)}
+html:root[data-theme=dark] .chip{border-color:var(--d-edge)}
+html:root[data-theme=dark] .chip:hover{background:var(--d-hover)}
+html:root[data-theme=dark] .answer-note{background:var(--d-raised);color:var(--d-text)}
+html:root[data-theme=dark] .answer-note:nth-child(even){background:var(--d-hover)}
+html:root[data-theme=dark] .answer-note.is-sealed{background:none;border-color:var(--d-edge)}
+html:root[data-theme=dark] .daily summary{color:var(--room)}
+html:root[data-theme=dark] .past-date{color:var(--d-soft)}
+html:root[data-theme=dark] .far-view{background:var(--d-hover);color:var(--d-text);border-color:var(--d-panel)}
+html:root[data-theme=dark] .capsule{--env:var(--tone);color:#35244A;box-shadow:none}
+html:root[data-theme=dark] .capsule strong{color:#35244A}
+html:root[data-theme=dark] .capsule-when{background:#F1ECFA;color:#35244A}
+html:root[data-theme=dark] .capsule.is-new .capsule-when{background:#35244A;color:#fff}
+html:root[data-theme=dark] .talk-button{background:var(--d-raised);border-color:var(--d-line);color:var(--d-text)}
+html:root[data-theme=dark] .talk-button[aria-pressed=true]{background:#5A2C58;border-color:var(--lead);color:#FFD3E8}
+html:root[data-theme=dark] .photo-comments li{background:var(--d-raised)}
+html:root[data-theme=dark] .comment-remove{color:var(--d-soft)}
+html:root[data-theme=dark] .recap-sheet :is(h3,h4){color:#B80F5A}
+html:root[data-theme=dark] .recap-sheet :is(p,strong,figcaption){color:#452C41}
