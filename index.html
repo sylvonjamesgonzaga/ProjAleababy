@@ -13,11 +13,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700;800&amp;family=Fredoka:wght@400;500;600;700&amp;family=Press+Start+2P&amp;display=swap">
-  <link rel="stylesheet" href="style.css?v=5.1.0">
-  <link rel="stylesheet" href="lovebooth-v2.css?v=5.1.0">
-  <link rel="stylesheet" href="stickers.css?v=5.1.0">
-  <link rel="stylesheet" href="together.css?v=5.1.0">
-  <link rel="stylesheet" href="dark.css?v=5.1.0">
+  <link rel="stylesheet" href="style.css?v=5.2.0">
+  <link rel="stylesheet" href="lovebooth-v2.css?v=5.2.0">
+  <link rel="stylesheet" href="stickers.css?v=5.2.0">
+  <link rel="stylesheet" href="together.css?v=5.2.0">
+  <link rel="stylesheet" href="dark.css?v=5.2.0">
+  <link rel="stylesheet" href="glass.css?v=5.2.0">
   <script>
     /* Set the look before first paint so dark mode never flashes white. */
     try {
@@ -29,15 +30,14 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
   <script defer src="config.js"></script>
   <script defer src="supabase-config.js"></script>
-  <script defer src="stickers.js?v=5.1.0"></script>
-  <script defer src="cloud.js?v=5.1.0"></script>
-  <script defer src="app.js?v=5.1.0"></script>
-  <script defer src="music.js?v=5.1.0"></script>
-  <script defer src="lovebooth-v2.js?v=5.1.0"></script>
-  <script defer src="together.js?v=5.1.0"></script>
+  <script defer src="stickers.js?v=5.2.0"></script>
+  <script defer src="cloud.js?v=5.2.0"></script>
+  <script defer src="app.js?v=5.2.0"></script>
+  <script defer src="music.js?v=5.2.0"></script>
+  <script defer src="lovebooth-v2.js?v=5.2.0"></script>
+  <script defer src="together.js?v=5.2.0"></script>
 </head>
 <body>
-  <div class="top-ribbon" aria-hidden="true">♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU</div>
   <header class="site-header">
     <a href="#home" class="wordmark" aria-label="LoveBooth home"><span class="mark-heart">♥</span> lovebooth<span class="wordmark-star">✦</span></a>
     <nav class="site-nav" aria-label="Main navigation">
@@ -85,7 +85,7 @@
         <p class="control-hint" id="dailyStatus" role="status"></p>
         <details id="dailyPast" hidden><summary>Look back at our answers</summary><div id="dailyPastList"></div></details>
       </section>
-      <div class="section-intro home-section-intro"><span class="micro-label">PICK YOUR HAPPY PLACE</span><h2>What shall we do <em>today?</em></h2><p>There's no right way to explore. Just follow the hearts.</p></div>
+      <div class="section-intro home-section-intro"><h2>What shall we do <em>today?</em></h2><p>There's no right way to explore. Just follow the hearts.</p></div>
       <div class="feature-grid">
         <a href="#studio" class="feature-card feature-studio"><span class="feature-number">01 / SNAP</span><div class="feature-illustration" aria-hidden="true"><div class="tiny-strip"><span>♥</span><span>✧</span><span>☺</span></div><i data-sticker="camera"></i></div><h3>Strike a pose!</h3><p>Your very own photo booth, with cute strips, filters, and stickers.</p><span class="feature-link">Open the booth ↗</span></a>
         <a href="#arcade" class="feature-card feature-arcade"><span class="feature-number">02 / PLAY</span><div class="feature-illustration" aria-hidden="true"><div class="pixel-console"><span>♥ ♥ ♥</span><small>START ♥</small></div><i data-sticker="dragon"></i></div><h3>Let's play, love.</h3><p>Fly our little dragon and discover how well you know us.</p><span class="feature-link">Play with me ↗</span></a>
@@ -95,7 +95,7 @@
     </section>
 
     <section data-page="studio" class="page studio-page" hidden aria-labelledby="studio-heading">
-      <div class="page-heading"><span class="micro-label">✿ ROOM 01 / THE PHOTO BOOTH</span><h1 id="studio-heading">Say <em>cheeeese!</em> <span aria-hidden="true">📷</span></h1><p>Take four photos, make them cute, and take a little piece of today home.</p></div>
+      <div class="page-heading"><h1 id="studio-heading">Say <em>cheeeese!</em> <span aria-hidden="true">📷</span></h1><p>Take four photos, make them cute, and take a little piece of today home.</p></div>
       <section class="far-panel panel" id="farPanel" aria-labelledby="farTitle">
         <i data-sticker="butterfly" aria-hidden="true"></i>
         <div class="far-copy"><h2 id="farTitle">Far apart today?</h2><p id="farStatus" role="status">Both of you open this page and tap the button.</p></div>
@@ -118,7 +118,7 @@
           <div class="camera-bottom" id="cameraBar"><div><strong>GOOD VIBES ONLY</strong><small id="cameraStatus" role="status">Camera is off</small></div><div class="cam-actions"><button type="button" class="btn btn-small btn-light" id="toggleCamera">Turn camera on</button><button type="button" class="icon-btn" id="flipCamera" title="Switch front/back camera" aria-label="Switch camera">⇄</button></div></div><p id="cameraHelp" class="camera-help" role="alert" hidden></p>
         </div>
         <div class="studio-sidebar">
-          <div class="panel studio-controls"><div class="panel-top"><span class="micro-label">MAKE IT YOURS</span><span>✦</span></div><h2>A little magic <em>before the flash.</em></h2>
+          <div class="panel studio-controls"><h2>A little magic <em>before the flash.</em></h2>
             <div class="control-grid"><label>Layout<select id="boothLayout"><option value="strip">Classic 4-photo strip</option><option value="grid">Square 2 × 2 collage</option></select></label><label>Filter<select id="boothFilter"><option value="natural">Natural glow</option><option value="rosy">Rosy cheeks</option><option value="vintage">Vintage film</option><option value="mono">Black & white</option><option value="dreamy">Dreamy lavender</option></select></label><label>Frame<select id="boothFrame"><option value="pink">Strawberry milk</option><option value="lilac">Lavender crush</option><option value="cream">Vanilla cream</option><option value="pixel">Pixel love</option></select></label><label>Stickers<select id="boothStickers"><option value="hearts">Little hearts ♡</option><option value="stars">Twinkly stars ✦</option><option value="bows">Cute bows 🎀</option><option value="none">No stickers</option></select></label><label>Countdown<select id="boothCountdown"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="0">No countdown</option></select></label><label>Photo mode<select id="captureMode"><option value="still">Classic photo 📷</option><option value="motion">Live moment ▶ + photo</option></select></label></div>
             <label class="caption-control">A little caption<input type="text" id="boothCaption" maxlength="42" value="you + me = ♡" placeholder="Our kind of magic"></label>
             <div class="booth-buttons"><button type="button" class="btn btn-hot" id="takePhotos" disabled>✦ Take 4 photos</button><button type="button" class="btn btn-outline" id="clearPhotos">↺ Start over</button></div>
@@ -128,7 +128,7 @@
         </div>
       </div>
       <div class="result-panel panel" id="resultPanel" hidden>
-        <div class="result-copy"><span class="micro-label">TA-DA! YOUR LITTLE KEEPSAKE</span><h2>Stop, we're <em>adorable.</em> ♡</h2><p>Now decorate it! Tap a sticker to add it, then drag it anywhere on your strip.</p>
+        <div class="result-copy"><h2>Stop, we're <em>adorable.</em> ♡</h2><p>Now decorate it! Tap a sticker to add it, then drag it anywhere on your strip.</p>
           <div class="sticker-tray" id="stickerTray"></div>
           <div class="decor-tools" id="decorTools" hidden><button type="button" class="btn btn-small btn-light" data-decor="smaller">Smaller</button><button type="button" class="btn btn-small btn-light" data-decor="bigger">Bigger</button><button type="button" class="btn btn-small btn-light" data-decor="rotate">Turn</button><button type="button" class="btn btn-small btn-light" data-decor="remove">Remove</button></div>
           <div class="result-actions"><button type="button" class="btn btn-hot" id="saveStrip">☁ Save to shared scrapbook</button><button type="button" class="btn btn-light" id="retakeFromStrip">↺ Retake a photo</button><button type="button" class="btn btn-light" id="downloadStrip">↓ Download PNG</button><button type="button" class="btn btn-outline" id="previewMotion" hidden>▶ Play Live moment</button><button type="button" class="btn btn-outline" id="downloadMotion" hidden>↓ Download motion</button></div><p class="result-feedback" id="resultFeedback" role="status"></p></div>
@@ -137,14 +137,14 @@
     </section>
 
     <section data-page="arcade" class="page arcade-page" hidden aria-labelledby="arcade-heading">
-      <div class="page-heading"><span class="micro-label">♥ ROOM 02 / LOVE ARCADE</span><h1 id="arcade-heading">Ready, player <em>love?</em></h1><p>Two little games. Infinite bragging rights. Absolutely no pressure.</p></div>
+      <div class="page-heading"><h1 id="arcade-heading">Ready, player <em>love?</em></h1><p>Two little games. Infinite bragging rights. Absolutely no pressure.</p></div>
       <div class="arcade-grid"><article class="game-card dragon-card"><div class="game-card-header"><span class="pixel-tag">GAME 01</span><span>🐉 ✦ ♡</span></div><h2>Flappy Dragon</h2><p>Help our little dragon fly between dreamy candy castles. Tap, click, or press Space to flap!</p><div class="dragon-headline"><span>SCORE <strong id="dragonScore">0</strong></span><span>BEST <strong id="dragonBest">0</strong></span></div><canvas id="dragonCanvas" width="840" height="960" tabindex="0" aria-label="Flappy Dragon arcade game. Tap, click, or press Space to fly."></canvas><div class="game-footer"><button type="button" class="btn btn-hot" id="startDragon">🐉 Start flying</button><span class="game-message" id="dragonMessage" role="status">Collect little adventures ♡</span></div></article>
       <article class="game-card game-quiz"><div class="game-card-header"><span class="pixel-tag">GAME 02</span><span>✦ ✦ ✦</span></div><h2>How well do you know <em>us?</em></h2><p>Write your own questions about your story — or try the sample ones.</p><div class="quiz-box"><div class="quiz-progress"><span id="quizProgress">READY?</span><div class="quiz-progress-track"><span id="quizBar"></span></div></div><h3 id="quizQuestion">Ready for a tiny love quiz?</h3><div class="quiz-options" id="quizOptions"><div class="quiz-empty">Spoiler: the real prize is spending time together. ♡</div></div><p id="quizFeedback" class="quiz-feedback" role="status"></p></div><div class="game-footer"><button type="button" class="btn btn-dark" id="quizNext">Start quiz ↗</button><button type="button" class="btn btn-outline" id="editQuiz">✎ Customize quiz</button><span class="game-message" id="quizScore">Made just for us ♡</span></div><p class="control-hint" id="quizSaveHint">Join your space to personalize its quiz for everyone in it.</p></article></div>
       <div class="arcade-footer-note">✧ &nbsp; Every winner gets a heart. Every non-winner gets a heart too. &nbsp; ✧</div>
     </section>
 
     <section data-page="scrapbook" class="page scrapbook-page" hidden aria-labelledby="scrap-heading">
-      <div class="page-heading scrapbook-heading"><span class="micro-label">✿ ROOM 03 / OUR MEMORY BOOK</span><h1 id="scrap-heading">The little things <em>stay.</em></h1><p>Our favorite photos live here. New memories sync between us when we're signed in. ♡</p></div>
+      <div class="page-heading scrapbook-heading"><h1 id="scrap-heading">The little things <em>stay.</em></h1><p>Our favorite photos live here. New memories sync between us when we're signed in. ♡</p></div>
       <section class="couple-cloud panel" id="cloudPanel" aria-labelledby="spaceHeaderName">
         <div class="space-cloud-heading"><div><span class="micro-label">☁ PRIVATE SHARED SPACES</span><h2 id="spaceHeaderName">Our Little Space</h2><p id="cloudStatus" role="status">Create or join your private space. No email needed.</p></div><span class="space-lock-icon" aria-hidden="true">🔒</span></div>
         <div id="spaceGate"><div class="start-here-card"><strong>♡ Start here: make your private space</strong><p>1. Create a space and choose a password. 2. Copy the invite for your partner. 3. Come back here to save photos, customize the quiz, and grow a shared streak.</p><p>Already invited? Select <b>Join a space</b> and enter the ID and password you received.</p></div>
@@ -185,7 +185,7 @@
     </section>
 
     <section data-page="letters" class="page letters-page" hidden aria-labelledby="letters-heading">
-      <div class="page-heading"><span class="micro-label">💌 ROOM 04 / JUST IN CASE YOU NEED IT</span><h1 id="letters-heading">Open when <em>you need me.</em></h1><p>Little pockets of love for every kind of day. Pick the one that feels right.</p></div>
+      <div class="page-heading"><h1 id="letters-heading">Open when <em>you need me.</em></h1><p>Little pockets of love for every kind of day. Pick the one that feels right.</p></div>
       <div class="letters-intro"><span>✉</span><p>Sometimes the right words arrive in a tiny envelope. Go ahead, this one's yours.</p><span>✧</span></div>
       <div class="letter-grid" id="letterGrid"></div>
       <section class="capsules" aria-labelledby="capsulesTitle">
@@ -198,7 +198,7 @@
     </section>
     <section data-page="music" class="page music-page" hidden aria-labelledby="music-heading">
       <div class="page-heading">
-        <span class="micro-label">♫ ROOM 05 / OUR SOUNDTRACK</span>
+        
         <h1 id="music-heading">Every song feels like <em>us.</em> ♡</h1>
         <p>Save songs you love and listen while you explore our little world.</p>
       </div>
