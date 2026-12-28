@@ -30,7 +30,7 @@ html:not([data-theme=dark]) .footer-note{color:#7A5569}
 .btn-light,.btn-outline,.btn-dark{border-radius:99px;padding-inline:20px}
 .btn{transition:scale .22s var(--spring),transform .16s,box-shadow .16s,background .16s}
 .btn:active:not(:disabled),.utility-btn:active,.icon-btn:active,.mini-player-play:active:not(:disabled){scale:.94}
-.utility-btn,.icon-btn,.menu-toggle{min-height:44px;min-width:44px}
+.utility-btn,.icon-btn{min-height:44px;min-width:44px}
 .memory-delete,.memory-heart,.memory-live,.music-track-play,.music-track-remove{min-height:44px;min-width:44px}
 .mini-vinyl-dock .music-dock-actions button{width:44px;height:44px;border-radius:50%}
 

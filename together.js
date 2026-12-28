@@ -597,7 +597,7 @@
     const strips = records.filter(record => record.kind === 'booth'), streak = longestStreak(strips.map(record => record.photo_day));
     const love = record => reactionsOf(record.id).length + state.comments.filter(item => item.memory_id === record.id).length;
     const favourite = records.reduce((best, record) => love(record) > (best ? love(best) : 0) ? record : best, null);
-    const head = make('header', 'recap-head'), facts = [];
+    const head = make('div', 'recap-head'), facts = [];
     if (strips.length) facts.push(plainCount(strips.length, 'photo strip'));
     if (records.length > strips.length) facts.push(records.length - strips.length === 1 ? '1 memory' : `${records.length - strips.length} memories`);
     if (streak > 1) facts.push(`${streak} booth days in a row`);
