@@ -13,11 +13,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700;800&amp;family=Fredoka:wght@400;500;600;700&amp;family=Press+Start+2P&amp;display=swap">
-  <link rel="stylesheet" href="style.css?v=5.0.0">
-  <link rel="stylesheet" href="lovebooth-v2.css?v=5.0.0">
-  <link rel="stylesheet" href="stickers.css?v=5.0.0">
-  <link rel="stylesheet" href="together.css?v=5.0.0">
-  <link rel="stylesheet" href="dark.css?v=5.0.0">
+  <link rel="stylesheet" href="style.css?v=5.1.0">
+  <link rel="stylesheet" href="lovebooth-v2.css?v=5.1.0">
+  <link rel="stylesheet" href="stickers.css?v=5.1.0">
+  <link rel="stylesheet" href="together.css?v=5.1.0">
+  <link rel="stylesheet" href="dark.css?v=5.1.0">
   <script>
     /* Set the look before first paint so dark mode never flashes white. */
     try {
@@ -29,12 +29,12 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
   <script defer src="config.js"></script>
   <script defer src="supabase-config.js"></script>
-  <script defer src="stickers.js?v=5.0.0"></script>
-  <script defer src="cloud.js?v=5.0.0"></script>
-  <script defer src="app.js?v=5.0.0"></script>
-  <script defer src="music.js?v=5.0.0"></script>
-  <script defer src="lovebooth-v2.js?v=5.0.0"></script>
-  <script defer src="together.js?v=5.0.0"></script>
+  <script defer src="stickers.js?v=5.1.0"></script>
+  <script defer src="cloud.js?v=5.1.0"></script>
+  <script defer src="app.js?v=5.1.0"></script>
+  <script defer src="music.js?v=5.1.0"></script>
+  <script defer src="lovebooth-v2.js?v=5.1.0"></script>
+  <script defer src="together.js?v=5.1.0"></script>
 </head>
 <body>
   <div class="top-ribbon" aria-hidden="true">♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU &nbsp; ✦ &nbsp; ♡ A LITTLE WORLD MADE JUST FOR YOU</div>
@@ -103,7 +103,8 @@
       </section>
       <div class="booth-layout">
         <div class="camera-shell">
-          <div class="camera-shell-top"><span><i class="on-air"></i> LIVE CAMERA</span><span>LOVEBOOTH / 01</span></div>
+          <div class="camera-shell-top"><span><i class="on-air"></i> LIVE CAMERA</span><span>YOUR PHOTOS <b id="shotCounter">0 / 4</b></span></div>
+          <div class="camera-view">
           <div class="camera-stage" id="cameraStage">
             <video id="cameraVideo" autoplay muted playsinline aria-label="Live camera preview" hidden></video>
             <div class="camera-placeholder" id="cameraPlaceholder"><div class="placeholder-camera">▣<span>♥</span></div><h3>Your cute face goes here!</h3><p>Switch on your camera, or upload 4 pictures instead.</p></div>
@@ -111,7 +112,10 @@
             <div class="camera-countdown" id="cameraCountdown" hidden aria-live="assertive">3</div>
             <span class="camera-corner corner-tl"></span><span class="camera-corner corner-tr"></span><span class="camera-corner corner-bl"></span><span class="camera-corner corner-br"></span>
           </div>
-          <div class="camera-bottom"><div><strong>GOOD VIBES ONLY</strong><small id="cameraStatus" role="status">Camera is off</small></div><div class="cam-actions"><button type="button" class="btn btn-small btn-light" id="toggleCamera">Turn camera on</button><button type="button" class="icon-btn" id="flipCamera" title="Switch front/back camera" aria-label="Switch camera">⇄</button></div></div><p id="cameraHelp" class="camera-help" role="alert" hidden></p>
+          <div class="shot-grid" id="shotGrid" role="group" aria-label="Your four photos"><div class="shot-slot"><span>01</span></div><div class="shot-slot"><span>02</span></div><div class="shot-slot"><span>03</span></div><div class="shot-slot"><span>04</span></div></div>
+          </div>
+          <div class="shot-tools" id="shotTools" hidden><strong id="shotToolsTitle">Photo 1</strong><div><button type="button" class="btn btn-small btn-hot" id="shotRetake">↺ Retake</button><button type="button" class="btn btn-small btn-light" id="shotPlay" hidden>▶ Play</button><button type="button" class="btn btn-small btn-light" id="shotReplace">Upload instead</button><button type="button" class="icon-btn" id="shotToolsClose" aria-label="Keep this photo">✕</button></div><input type="file" id="replacePhoto" accept="image/*" aria-label="Upload a replacement photo" hidden></div>
+          <div class="camera-bottom" id="cameraBar"><div><strong>GOOD VIBES ONLY</strong><small id="cameraStatus" role="status">Camera is off</small></div><div class="cam-actions"><button type="button" class="btn btn-small btn-light" id="toggleCamera">Turn camera on</button><button type="button" class="icon-btn" id="flipCamera" title="Switch front/back camera" aria-label="Switch camera">⇄</button></div></div><p id="cameraHelp" class="camera-help" role="alert" hidden></p>
         </div>
         <div class="studio-sidebar">
           <div class="panel studio-controls"><div class="panel-top"><span class="micro-label">MAKE IT YOURS</span><span>✦</span></div><h2>A little magic <em>before the flash.</em></h2>
@@ -121,14 +125,13 @@
             <label class="upload-button" for="uploadPhotos">📁 No camera? Upload 4 photos instead <input type="file" id="uploadPhotos" accept="image/*" multiple></label>
             <p class="control-hint">Camera needs HTTPS or localhost. Live moment records a short silent video beside your still photo when supported. Nothing uploads until you choose to save.</p>
           </div>
-          <div class="panel snapshot-panel"><div class="panel-top"><span class="micro-label">YOUR FOUR MOMENTS</span><span id="shotCounter">0 / 4</span></div><div class="shot-grid" id="shotGrid"><div class="shot-slot"><span>01</span></div><div class="shot-slot"><span>02</span></div><div class="shot-slot"><span>03</span></div><div class="shot-slot"><span>04</span></div></div></div>
         </div>
       </div>
       <div class="result-panel panel" id="resultPanel" hidden>
         <div class="result-copy"><span class="micro-label">TA-DA! YOUR LITTLE KEEPSAKE</span><h2>Stop, we're <em>adorable.</em> ♡</h2><p>Now decorate it! Tap a sticker to add it, then drag it anywhere on your strip.</p>
           <div class="sticker-tray" id="stickerTray"></div>
           <div class="decor-tools" id="decorTools" hidden><button type="button" class="btn btn-small btn-light" data-decor="smaller">Smaller</button><button type="button" class="btn btn-small btn-light" data-decor="bigger">Bigger</button><button type="button" class="btn btn-small btn-light" data-decor="rotate">Turn</button><button type="button" class="btn btn-small btn-light" data-decor="remove">Remove</button></div>
-          <div class="result-actions"><button type="button" class="btn btn-hot" id="saveStrip">☁ Save to shared scrapbook</button><button type="button" class="btn btn-light" id="downloadStrip">↓ Download PNG</button><button type="button" class="btn btn-outline" id="previewMotion" hidden>▶ Play Live moment</button><button type="button" class="btn btn-outline" id="downloadMotion" hidden>↓ Download motion</button></div><p class="result-feedback" id="resultFeedback" role="status"></p></div>
+          <div class="result-actions"><button type="button" class="btn btn-hot" id="saveStrip">☁ Save to shared scrapbook</button><button type="button" class="btn btn-light" id="retakeFromStrip">↺ Retake a photo</button><button type="button" class="btn btn-light" id="downloadStrip">↓ Download PNG</button><button type="button" class="btn btn-outline" id="previewMotion" hidden>▶ Play Live moment</button><button type="button" class="btn btn-outline" id="downloadMotion" hidden>↓ Download motion</button></div><p class="result-feedback" id="resultFeedback" role="status"></p></div>
         <div class="printer" id="printer"><div class="printer-slot" aria-hidden="true"></div><div class="print-window"><div class="strip-board" id="stripBoard"><img id="stripOutput" alt="Your completed photo strip"><div class="decor-layer" id="decorLayer"></div></div></div></div>
       </div>
     </section>
