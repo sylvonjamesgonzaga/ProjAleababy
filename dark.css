@@ -30,7 +30,6 @@ html:root[data-theme=dark][data-room=letters]{--room:#FFE08F}
 html:root[data-theme=dark][data-room=music]{--room:#CDB5FF}
 
 /* frame */
-html:root[data-theme=dark] .top-ribbon{background:var(--d-raised);color:var(--lead);border-color:var(--d-line)}
 html:root[data-theme=dark] .site-header,html:root[data-theme=dark] .mobile-nav{background:#1B1630;border-color:var(--d-line)}
 html:root[data-theme=dark] .site-footer{background:#130F24;border-color:var(--d-line)}
 html:root[data-theme=dark] .site-nav a,html:root[data-theme=dark] .mobile-nav a{color:var(--d-soft)}
@@ -42,7 +41,7 @@ html:root[data-theme=dark] .wordmark-star{color:var(--violet)}
 html:root[data-theme=dark] .to-top,html:root[data-theme=dark] .footer-note,html:root[data-theme=dark] .site-footer p{color:var(--d-soft)}
 
 /* one lead colour for the main action: soft fill, dark label */
-html:root[data-theme=dark] .btn-hot,html:root[data-theme=dark] .top-ribbon .btn-hot{background:var(--lead);border-color:var(--lead);color:var(--d-on);box-shadow:inset 0 -4px 0 rgb(43 16 48/.18),0 10px 18px -12px var(--lead)}
+html:root[data-theme=dark] .btn-hot{background:var(--lead);border-color:var(--lead);color:var(--d-on);box-shadow:inset 0 -4px 0 rgb(43 16 48/.18),0 10px 18px -12px var(--lead)}
 html:root[data-theme=dark] .btn-hot::before{opacity:.4}
 html:root[data-theme=dark] .btn-dark,html:root[data-theme=dark] .game-quiz #quizNext.btn-dark{background:var(--d-hover);color:var(--d-text);border:2px solid var(--d-edge);box-shadow:none}
 html:root[data-theme=dark] .game-quiz #quizNext.btn-dark:is(:hover,:focus-visible):not(:disabled){background:#4A3E7A;color:#fff;border-color:var(--room)}
