@@ -11,7 +11,28 @@
       }) : null;
   const bucket='lovebooth-spaces';
   const q = s => document.querySelector(s);
-  let authUser=null, channel=null, lastSetting=null;
+  let authUser=null, channel=null;
+  // What was last announced, so background syncs stay silent when nothing changed.
+  let lastRecords=null, lastSettings=null, lastQuiz=null;
+  let selectSerial=0, spacesSerial=0, actionBusy=false;
+  const store={
+    get(key){try{return localStorage.getItem(key);}catch{return null;}},
+    set(key,value){try{localStorage.setItem(key,value);}catch{/* storage blocked */}},
+    remove(key){try{localStorage.removeItem(key);}catch{/* storage blocked */}}
+  };
+  /* Signed links last an hour. Reusing them keeps photos cached; making new ones every
+     minute re-downloaded and redrew the whole gallery. */
+  const signed=new Map();
+  async function signedUrl(path){
+    const known=signed.get(path);
+    if(known&&known.until>Date.now())return known.url;
+    const {data,error}=await client.storage.from(bucket).createSignedUrl(path,3600);
+    if(error)return null;
+    signed.set(path,{url:data.signedUrl,until:Date.now()+50*60*1000});
+    return data.signedUrl;
+  }
+  function forget(){lastRecords=lastSettings=lastQuiz=null;api.records=[];api.settings=null;api.usage=null;}
+  async function closeChannel(){const old=channel;channel=null;if(old)await client.removeChannel(old);}
   const api = {
     configured:!!client, client, user:null, space:null, spaces:[], records:[], settings:null, usage:null,
     emit(name,detail=null){window.dispatchEvent(new CustomEvent(name,{detail}));},
@@ -70,14 +91,13 @@
       const {data,error}=await client.from('memories').select('id,space_id,owner_id,title,memory_date,kind,photo_path,motion_path,created_at,photo_day').eq('space_id',active).order('created_at',{ascending:false}).limit(500);
       if(error)throw error;
       const records=await Promise.all((data||[]).map(async row=>{
-        const [img,mov]=await Promise.all([row.photo_path,row.motion_path].map(async path=>{
-          if(!path)return null;
-          const {data:u,error:e}=await client.storage.from(bucket).createSignedUrl(path,3600);
-          return e?null:u.signedUrl;
-        }));
+        const [img,mov]=await Promise.all([row.photo_path,row.motion_path].map(path=>path?signedUrl(path):null));
         return {...row,imageUrl:img,motionUrl:mov};
       }));
       if(api.space?.id!==active)return;
+      const snapshot=JSON.stringify(records);
+      if(snapshot===lastRecords)return;
+      lastRecords=snapshot;
       api.records=records;api.emit('lovecloud:updated');api.emit('lovecloud:streak');
     },
     async readSettings(){
@@ -86,9 +106,14 @@
       const {data,error}=await client.from('space_settings').select('her_name,your_name,letters,quiz_questions,booth_preferences').eq('space_id',active).single();
       if(error)throw error;
       if(api.space?.id!==active)return;
-      api.settings=data; lastSetting=data;
+      const snapshot=JSON.stringify(data);
+      if(snapshot===lastSettings)return;
+      lastSettings=snapshot;
+      api.settings=data;
       api.emit('lovecloud:settings',data);
-      api.emit('lovecloud:quiz',Array.isArray(data.quiz_questions)?data.quiz_questions:[]);
+      // Only a changed quiz restarts the quiz; saving a song must not reset a game in progress.
+      const questions=Array.isArray(data.quiz_questions)?data.quiz_questions:[], quiz=JSON.stringify(questions);
+      if(quiz!==lastQuiz){lastQuiz=quiz;api.emit('lovecloud:quiz',questions);}
     },
     async readQuiz(){await api.readSettings();},
     async saveQuiz(questions){
@@ -132,10 +157,12 @@
     async selectSpace(id){
       const space=api.spaces.find(item=>item.id===id);
       if(!space)throw new Error('Space not available on this device.');
-      api.space=space;api.user=authUser;api.records=[];api.settings=null;api.usage=null;
-      localStorage.setItem('lovebooth-active-space',id);
+      const serial=++selectSerial;
+      api.space=space;api.user=authUser;forget();
+      store.set('lovebooth-active-space',id);
       updateUI();api.emit('lovecloud:session');api.emit('lovecloud:updated');
-      if(channel)await client.removeChannel(channel);
+      await closeChannel();
+      if(serial!==selectSerial)return; // another space was picked meanwhile
       channel=client.channel(`lovebooth-${id}`)
         .on('postgres_changes',{event:'*',schema:'public',table:'memories',filter:`space_id=eq.${id}`},()=>api.refresh().catch(()=>{}))
         .on('postgres_changes',{event:'UPDATE',schema:'public',table:'space_settings',filter:`space_id=eq.${id}`},()=>api.readSettings().catch(()=>{}))
@@ -163,7 +190,7 @@
     q('#spaceGate').hidden=has;
     q('#cloudActions').hidden=!has;
     const name=has?api.space.name:'Your own little world';
-    q('#cloudWho').textContent=has?`${name} · ${api.space.kind==='couple'?'Couple':'Group'}`:'';
+    q('#cloudWho').textContent=has?`${name} (${api.space.kind==='couple'?'couple':'group'})`:'';
     q('#spaceCodeLabel').textContent=has?`SPACE ID: ${api.space.code}`:'';
     q('#spaceSwitcher').replaceChildren();
     api.spaces.forEach(s=>{
@@ -177,19 +204,35 @@
       client?'Create a space or join one with its ID and shared password.':'Connect Supabase to enable shared spaces.');
     q('#spaceHeaderName').textContent=inSpace?api.space.name:'Our Little Space';
   }
+  function leaveSpace(){
+    selectSerial++;closeChannel().catch(()=>{});
+    api.spaces=[];api.space=null;api.user=null;forget();
+    updateUI();api.emit('lovecloud:session');api.emit('lovecloud:updated');api.emit('lovecloud:streak');
+  }
   async function refreshSpaces(preferred=null){
-    if(!authUser){api.spaces=[];api.space=null;api.user=null;api.records=[];api.settings=null;updateUI();api.emit('lovecloud:session');api.emit('lovecloud:updated');return;}
+    const serial=++spacesSerial; // if two calls overlap, only the latest one applies
+    if(!authUser){leaveSpace();return;}
     const {data:members,error:me}=await client.from('space_members').select('space_id').eq('user_id',authUser.id);
+    if(serial!==spacesSerial)return;
     if(me)throw me;
     const ids=(members||[]).map(m=>m.space_id);
-    if(!ids.length){api.spaces=[];api.space=null;api.user=null;api.records=[];api.settings=null;updateUI();api.emit('lovecloud:session');api.emit('lovecloud:updated');return;}
+    if(!ids.length){leaveSpace();return;}
     const {data:spaces,error:se}=await client.from('spaces').select('id,code,name,kind,max_members').in('id',ids);
+    if(serial!==spacesSerial)return;
     if(se)throw se;
     api.spaces=spaces||[];
-    const choice=preferred||localStorage.getItem('lovebooth-active-space');
+    const choice=preferred||store.get('lovebooth-active-space');
     await api.selectSpace(api.spaces.some(s=>s.id===choice)?choice:api.spaces[0].id);
   }
-  if(!client){q('#spaceGate').hidden=false;q('#cloudActions').hidden=true;status('Connect a Supabase project first to create private shared spaces.');return;}
+  if(!client){
+    // Without this the browser would submit the form itself and put the password in the address bar.
+    ['#spaceJoinForm','#spaceCreateForm'].forEach(id=>q(id).addEventListener('submit',event=>{
+      event.preventDefault();status('Could not reach the private space service. Check your connection, then reload this page.');
+    }));
+    ['#showCreateSpace','#showJoinSpace'].forEach((id,i)=>q(id).addEventListener('click',()=>toggleForm(i===0)));
+    q('#spaceGate').hidden=false;q('#cloudActions').hidden=true;
+    status(configured?'Could not reach the private space service. Check your connection, then reload this page.':'Connect a Supabase project first to create private shared spaces.');return;
+  }
   function toggleForm(create){q('#spaceCreateForm').hidden=!create;q('#spaceJoinForm').hidden=create;
     q('#showCreateSpace').classList.toggle('is-active',create);q('#showJoinSpace').classList.toggle('is-active',!create);}
   q('#showCreateSpace').addEventListener('click',()=>toggleForm(true));
@@ -202,7 +245,7 @@
     authUser=data.user;
   }
   async function runAction(action,details,button){
-    button.disabled=true;status(action==='create'?'Creating your private space...':'Checking space password...');
+    button.disabled=true;actionBusy=true;status(action==='create'?'Creating your private space...':'Checking space password...');
     try {
       await ensureAuth();
       const {data,error}=await client.functions.invoke('spaces',{body:{action,...details}});
@@ -218,7 +261,7 @@
       else status(`Welcome back to ${data.space.name}! ♡`);
       q('#spaceJoinPassword').value='';q('#spaceCreatePassword').value='';
     }catch(error){status(`Could not ${action} space: ${error.message}`);}
-    finally{button.disabled=false;}
+    finally{button.disabled=false;actionBusy=false;}
   }
   q('#spaceCreateForm').addEventListener('submit',event=>{
     event.preventDefault();
@@ -242,20 +285,21 @@
     catch{status(`Copy this space ID: ${api.space.code}`);}
   });
   q('#cloudLogout').addEventListener('click',async()=>{
-    await client.auth.signOut();authUser=null;api.space=null;api.user=null;api.spaces=[];api.records=[];api.settings=null;
-    localStorage.removeItem('lovebooth-active-space');updateUI();api.emit('lovecloud:session');api.emit('lovecloud:updated');
+    if(!window.confirm('Sign out on this device?\n\nTo come back you will need the space ID and password, and this device will use up a new spot in the space.'))return;
+    const {error}=await client.auth.signOut();
+    if(error){status(`Could not sign out: ${error.message}`);return;}
+    authUser=null;store.remove('lovebooth-active-space');leaveSpace();
   });
-  let authRefresh=0;
-  client.auth.onAuthStateChange((_event,session)=>{
-    if(!session?.user){authUser=null;api.user=null;api.space=null;api.spaces=[];api.records=[];api.settings=null;updateUI();api.emit('lovecloud:session');api.emit('lovecloud:updated');return;}
+  // Fires once on load with the saved session, then on every sign-in, token refresh and sign-out.
+  client.auth.onAuthStateChange((event,session)=>{
+    if(!session?.user){authUser=null;leaveSpace();return;}
     authUser=session.user;
-    // Avoid racing a create/join call as Supabase refreshes its token.
-    if(!api.space && ++authRefresh===1) setTimeout(()=>refreshSpaces().catch(e=>status(e.message)).finally(()=>{authRefresh=0;}),0);
+    // Creating or joining loads its own space; do not race it.
+    if(actionBusy||api.space||event==='TOKEN_REFRESHED')return;
+    setTimeout(()=>{if(!actionBusy&&!api.space)refreshSpaces().catch(e=>status(e.message));},0);
   });
-  client.auth.getSession().then(({data})=>{
-    if(data.session?.user){authUser=data.session.user;return refreshSpaces();}
-    updateUI();
-  }).catch(e=>status(`Session restore failed: ${e.message}`));
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&api.space)api.refresh().catch(()=>{});});
-  setInterval(()=>{if(api.space)api.refresh().catch(()=>{});},60000);
+  // Settings are not in the realtime publication, so letters, quiz and songs a partner changes arrive here.
+  const quietSync=()=>{if(api.space&&!document.hidden)Promise.all([api.refresh(),api.readSettings()]).catch(()=>{});};
+  document.addEventListener('visibilitychange',quietSync);
+  setInterval(quietSync,60000);
 })();

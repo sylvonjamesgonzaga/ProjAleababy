@@ -35,6 +35,33 @@ Deploy with **JWT verification enabled** (the normal/default setting). **Do not*
 
 The function checks an authenticated Supabase session, hashes the group password with PBKDF2-SHA256 (220,000 iterations and a random salt), and accepts `create` / `join` actions. It adds the requesting device to `space_members` only after the correct password. Wrong-password attempts are limited per device identity.
 
+## Step 2b — Together features (question of the day, time capsules, comments, long-distance booth, recap)
+
+1. Open **SQL Editor** → **New query**, paste all of `supabase-together.sql` and run it **once**. It only adds tables whose names start with `lb_`; it does not change existing spaces, photos or settings.
+2. Reload the site. Until this has run, the new sections say that a database update is needed and everything else keeps working.
+
+What the database enforces, not just the page:
+
+- A time capsule's words cannot be read before their date, except by the device that wrote them. Nobody can edit a capsule or move its date.
+- You cannot read another person's answer for today until you have answered. Older days open for everyone in the space.
+- Reactions, comments and answers are visible only inside their space. You can remove only your own comments and reactions.
+- The long-distance booth uses a private realtime channel that only members of the space can join. Its pictures are sent between the two phones and are not stored until someone saves the strip.
+
+Each device is asked once whose it is, because sign-ins are anonymous. That name is a label, not proof of identity.
+
+### Reminders (optional)
+
+The streak reminder needs a server to send it, so it has two more steps:
+
+1. Run `supabase functions deploy remind --no-verify-jwt`. The function makes its own signing key on first use and keeps it in a table browsers cannot read.
+2. In **Database → Extensions** enable `pg_cron` and `pg_net`, then run `supabase-reminders.sql`. If you use your own project, change the address inside it first.
+
+At the chosen hour, a phone is nudged only if its space has no photo strip that day (Manila time, like the streak). On iPhone, reminders work only after LoveBooth is added to the home screen (iOS 16.4 or newer). The push itself is empty, so nothing private passes through Apple, Google or Mozilla.
+
+### Install and offline
+
+`manifest.webmanifest`, `icons/` and `sw.js` make the site installable. The service worker always tries the network first, so updates show up straight away, and it never stores private photos.
+
 ## Step 3 — Connect the static website to Supabase
 
 Open `supabase-config.js`, then replace only the **Project URL** and **Publishable Key** (`sb_publishable_...`) placeholders. The key is deliberately public and safe with RLS. Do not use an `sb_secret_...` or service-role key here.
@@ -66,7 +93,15 @@ Create a **new GitHub repository**, e.g. `LoveBooth-Spaces`, and upload the cont
 
 ```text
 index.html                 Static responsive UI with create/join/switch space controls
-style.css                  Light/dark themes, desktop/tablet/mobile layouts
+style.css                  Base layout, light/dark themes, responsive rules
+lovebooth-v2.css           V2 additions: tour, tabs, cover photos, flavors
+stickers.css               Room colours, stickers, printer, letters, page transitions
+together.js / together.css The six shared features: question, capsules, comments, far booth, reminders, recap
+sw.js / manifest / icons/  Install on a phone, offline start, reminder notification
+dark.css                   The whole dark palette in one place (loads after everything)
+stickers.js                Sticker art plus drag-and-drop, shared by home page, strips and confetti
+lovebooth-v2.js            Tour, flavors, cover photos, hearts, home page stickers
+music.js                   Mini record player
 app.js                     Photobooth, Live Moment, arcade, editable letters and quizzes
 config.js                  Generic public defaults only — no private couple photos
 cloud.js                   Persistent anonymous Supabase sessions and scoped CRUD
@@ -80,14 +115,25 @@ README.md                  This guide
 
 - Supabase is **required** for shared groups, storage, and cross-device streaks. Without it, the website's camera/download/game can still work, but group creation and sharing do not.
 - Live Moment creates a still photo + a short replayable clip, not Apple's native Live Photo file format. Mobile camera access requires HTTPS or localhost and camera permission.
-- Photos are uploaded only when you click a save/upload action. Videos and photos are limited to 14 MB each.
+- Photos are uploaded only when you click a save/upload action. Photos are compressed to under 1 MB and Live moment clips are limited to 4 MB.
 - Someone with the shared group password has access to its memories and can change its questions/letters; choose a strong password and share it carefully. For password changes, space-member removal, or recovering a full couple space, additional administrative controls must be implemented; this version does not claim to provide them.
 - The frontend source has been syntax- and layout-tested locally, but **real Supabase group creation, RLS and cross-device access need testing with your own newly configured Supabase project before relying on privacy claims**.
 
 
-## Dark mode contrast fix
+## Stickers and motion
 
-This package includes a dark-mode contrast patch at the bottom of `style.css`. It corrects photobooth inputs, labels, camera-switch and upload controls, placeholders, and low-contrast text without changing the light theme or responsive breakpoints.
+- After a strip prints, tap a sticker to add it, then drag it. Smaller, Bigger, Turn and Remove work on
+  the selected one. Keyboard: arrows move, `+`/`-` resize, `R` turns, Delete removes.
+- Home page stickers can be dragged too; their positions stay on that device.
+- **Together since** in Customize (or `anniversaryDate` in `config.js`) shows a days-together count on the home page.
+- People who turn on *reduce motion* on their device get no animations.
+- After editing a CSS or JS file, raise its `?v=` number in `index.html` so phones load the new copy.
+
+## Dark mode
+
+`dark.css` owns every dark colour. All grounds and panels share one midnight-violet hue and get lighter
+as they come forward; pink leads, and each room adds one pastel accent. To adjust it, change the `--d-*`,
+`--lead` and `--room` values at the top of that file.
 
 ## ♫ Mini vinyl music player (private beta)
 
