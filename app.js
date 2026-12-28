@@ -3,6 +3,11 @@
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const conf = window.LOVEBOOTH_CONFIG || {};
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage blocked */ } }
+};
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let toastTimeout;
 function toast(message) {
   const el = $('#toast');
@@ -13,8 +18,8 @@ function toast(message) {
 }
 function safeText(el, txt) { if (el) el.textContent = String(txt ?? ''); }
 /* Dark mode & WebAudio effects: entirely opt-in through browser interaction. */
-let darkMode = localStorage.getItem('lovebooth-theme') === 'dark';
-let muted = localStorage.getItem('lovebooth-muted') === 'yes';
+let darkMode = store.get('lovebooth-theme') === 'dark';
+let muted = store.get('lovebooth-muted') === 'yes';
 let audioContext = null;
 function sound(name = 'tap') {
   if (muted) return;
@@ -30,7 +35,9 @@ function sound(name = 'tap') {
       point:[[700,.08,0],[980,.11,.075]],
       crash:[[360,.11,0],[180,.15,.11]],
       win:[[520,.12,0],[730,.13,.12],[1040,.25,.25]],
-      tap:[[630,.045,0]]
+      tap:[[630,.045,0]],
+      paper:[[300,.05,0],[360,.05,.28],[430,.07,.6]],
+      print:Array.from({length:9},(_,i)=>[i%2?210:180,.1,i*.26])
     };
     for(const [freq,duration,delay] of (sequences[name] || sequences.tap)) {
       const oscillator=audioContext.createOscillator(), gain=audioContext.createGain();
@@ -49,29 +56,55 @@ function syncTheme() {
   document.documentElement.dataset.theme = darkMode ? 'dark' : 'light';
   $('#themeToggle').innerHTML = darkMode ? '☀ <span>Light</span>' : '☾ <span>Dark</span>';
   $('#themeToggle').setAttribute('aria-label',darkMode?'Switch to light mode':'Switch to dark mode');
-  document.querySelector('meta[name="theme-color"]').content=darkMode?'#211828':'#fff6f5';
+  document.querySelector('meta[name="theme-color"]').content=darkMode?'#17132a':'#fff6f5';
 }
 function syncSound() {
   $('#soundToggle').innerHTML = muted ? '♩ <span>Muted</span>' : '♫ <span>Sound on</span>';
   $('#soundToggle').setAttribute('aria-label',muted?'Unmute sounds':'Mute sounds');
 }
-$('#themeToggle').addEventListener('click',()=>{darkMode=!darkMode;localStorage.setItem('lovebooth-theme',darkMode?'dark':'light');syncTheme();sound('tap');});
-$('#soundToggle').addEventListener('click',()=>{muted=!muted;localStorage.setItem('lovebooth-muted',muted?'yes':'no');syncSound();if(!muted)sound('point');});
+$('#themeToggle').addEventListener('click',()=>{darkMode=!darkMode;store.set('lovebooth-theme',darkMode?'dark':'light');syncTheme();sound('tap');});
+$('#soundToggle').addEventListener('click',()=>{muted=!muted;store.set('lovebooth-muted',muted?'yes':'no');syncSound();if(!muted)sound('point');});
 syncTheme();syncSound();
-function navigate() {
-  const pages = ['home', 'studio', 'arcade', 'scrapbook', 'letters', 'music'];
-  const name = pages.includes(location.hash.substring(1)) ? location.hash.substring(1) : 'home';
+const pageTitles = { home:'LoveBooth ♡ A little world for us', studio:'Photo booth', arcade:'Love arcade', scrapbook:'Scrapbook', letters:'Letters', music:'Music' };
+let currentPage = null;
+let tapPoint = null;
+/* Remember where a link was tapped so the next room can open from that spot. */
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a[href^="#"]');
+  if (!link) return;
+  const box = link.getBoundingClientRect();
+  tapPoint = event.detail ? [event.clientX, event.clientY] : [box.left + box.width / 2, box.top + box.height / 2];
+}, true);
+function showPage(name) {
   $$('.page').forEach(el => { el.hidden = el.dataset.page !== name; });
   $$('[data-nav]').forEach(el => {
     const active = el.dataset.nav === name;
     el.classList.toggle('is-active', active);
     if (active) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
   });
+  document.documentElement.dataset.room = name;
+  document.title = name === 'home' ? pageTitles.home : `${pageTitles[name]} · LoveBooth`;
   $('#mobileNav').hidden = true;
   $('#menuToggle').setAttribute('aria-expanded', 'false');
   $('#menuToggle').setAttribute('aria-label', 'Open navigation');
-  if (name !== 'studio') stopCamera();
   window.scrollTo({ top: 0, behavior: 'instant' });
+  // The link that was used may be on the page that just closed; keep keyboard focus in view.
+  if (currentPage && !document.activeElement?.getClientRects().length) $('#main').focus({ preventScroll: true });
+  currentPage = name;
+}
+function navigate() {
+  const requested = location.hash.substring(1);
+  const name = pageTitles[requested] ? requested : 'home';
+  if (name !== 'studio') stopCamera();
+  const root = document.documentElement;
+  root.style.setProperty('--tap-x', tapPoint ? `${tapPoint[0]}px` : '50%');
+  root.style.setProperty('--tap-y', tapPoint ? `${tapPoint[1]}px` : '50%');
+  tapPoint = null;
+  const animate = currentPage && currentPage !== name && document.startViewTransition &&
+    !reduceMotion() && !document.hidden && !document.body.classList.contains('tour-is-open');
+  if (!animate) { showPage(name); return; }
+  const change = document.startViewTransition(() => showPage(name));
+  change.ready.catch(() => {}); change.finished.catch(() => {});
 }
 $('#menuToggle').addEventListener('click', () => {
   const shouldOpen = $('#mobileNav').hidden;
@@ -111,8 +144,65 @@ const frameStyles = {
   cream: { bg: '#fff4db', ink: '#9b6a59', edge: '#e7b9a0' },
   pixel: { bg: '#4a3053', ink: '#fff0fa', edge: '#ff90c1' }
 };
+/* Safari ignores CanvasRenderingContext2D.filter, so photos taken on an iPhone used to come out
+   unfiltered even though the live preview looked right. Detect that and do the maths by hand. */
+const canvasFilterWorks = (() => {
+  try {
+    const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+    ctx.filter = 'grayscale(1)'; ctx.fillStyle = '#f00'; ctx.fillRect(0, 0, 1, 1);
+    const [red, green] = ctx.getImageData(0, 0, 1, 1).data;
+    return Math.abs(red - green) < 4;
+  } catch { return false; }
+})();
+function filterMatrix(name, value) {
+  const mix = (from, to, t) => from.map((row, y) => row.map((n, x) => n + (to[y][x] - n) * t));
+  const same = [[1,0,0,0],[0,1,0,0],[0,0,1,0]];
+  const gray = [0,1,2].map(() => [.2126,.7152,.0722,0]);
+  if (name === 'saturate') return mix(gray, same, value);
+  if (name === 'grayscale') return mix(same, gray, Math.min(1, value));
+  if (name === 'sepia') return mix(same, [[.393,.769,.189,0],[.349,.686,.168,0],[.272,.534,.131,0]], Math.min(1, value));
+  if (name === 'brightness') return same.map(row => row.map(n => n * value));
+  if (name === 'contrast') return same.map(row => [...row.slice(0, 3).map(n => n * value), 127.5 * (1 - value)]);
+  if (name === 'hue-rotate') {
+    const c = Math.cos(value * Math.PI / 180), k = Math.sin(value * Math.PI / 180);
+    return [[.213+c*.787-k*.213,.715-c*.715-k*.715,.072-c*.072+k*.928,0],
+      [.213-c*.213+k*.143,.715+c*.285+k*.140,.072-c*.072-k*.283,0],
+      [.213-c*.213-k*.787,.715-c*.715+k*.715,.072+c*.928+k*.072,0]];
+  }
+  return same;
+}
+function applyFilterByHand(ctx, width, height, css) {
+  const steps = [...css.matchAll(/([\w-]+)\(([\d.]+)(?:deg)?\)/g)].map(m => filterMatrix(m[1], Number(m[2])));
+  if (!steps.length) return;
+  const image = ctx.getImageData(0, 0, width, height), data = image.data;
+  const clamp = n => n < 0 ? 0 : n > 255 ? 255 : n;
+  for (let i = 0; i < data.length; i += 4) {
+    let red = data[i], green = data[i+1], blue = data[i+2];
+    for (const m of steps) {
+      const nr = clamp(m[0][0]*red + m[0][1]*green + m[0][2]*blue + m[0][3]);
+      const ng = clamp(m[1][0]*red + m[1][1]*green + m[1][2]*blue + m[1][3]);
+      blue = clamp(m[2][0]*red + m[2][1]*green + m[2][2]*blue + m[2][3]);
+      red = nr; green = ng;
+    }
+    data[i] = red; data[i+1] = green; data[i+2] = blue;
+  }
+  ctx.putImageData(image, 0, 0);
+}
+/* One 4:3 photo with the chosen filter baked in. */
+function photoFrom(source, mirrored = false) {
+  const canvas = document.createElement('canvas'); canvas.width = 840; canvas.height = 630;
+  const ctx = canvas.getContext('2d');
+  if (canvasFilterWorks) ctx.filter = currentFilters();
+  coverDraw(ctx, source, 0, 0, 840, 630, mirrored);
+  if (!canvasFilterWorks) applyFilterByHand(ctx, 840, 630, currentFilters());
+  return canvas.toDataURL('image/jpeg', .9);
+}
 function currentFilters() { return filterCss[$('#boothFilter').value] || 'none'; }
-function updateCameraAppearance() { video.style.filter = currentFilters(); }
+function updateCameraAppearance() {
+  video.style.filter = currentFilters();
+  // Only the selfie camera is mirrored, matching what the saved photo does.
+  video.classList.toggle('is-mirrored', facingMode === 'user');
+}
 $('#boothFilter').addEventListener('change', updateCameraAppearance);
 /* Robust camera lifecycle: permissions, fallback devices, and navigation races. */
 let cameraRequestSerial = 0;
@@ -252,19 +342,20 @@ function coverDraw(ctx, source, x, y, w, h, flip = false) {
 }
 function captureShot() {
   if (!cameraStream || video.readyState < 2) throw new Error('Camera is not ready.');
-  const canvas = document.createElement('canvas');
-  canvas.width = 840; canvas.height = 630;
-  const ctx = canvas.getContext('2d');
-  ctx.filter = currentFilters();
-  coverDraw(ctx, video, 0, 0, canvas.width, canvas.height, facingMode === 'user');
-  ctx.filter = 'none';
-  return canvas.toDataURL('image/jpeg', .90);
+  return photoFrom(video, facingMode === 'user');
 }
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+function flashScreen() {
+  const el = $('#cameraFlash');
+  el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on');
+}
 async function runCountdown(seconds) {
+  const el = $('#cameraCountdown');
   for (let n = seconds; n > 0; n--) {
-    safeText($('#cameraCountdown'), n);
-    $('#cameraCountdown').hidden = false;
+    if (!cameraStream) break;
+    safeText(el, n);
+    el.hidden = false;
+    el.classList.remove('is-tick'); void el.offsetWidth; el.classList.add('is-tick');
     sound('countdown');
     await wait(1000);
   }
@@ -274,7 +365,7 @@ async function runCountdown(seconds) {
 function renderShots() {
   const slots = $$('.shot-slot');
   slots.forEach((slot, idx) => {
-    slot.replaceChildren();
+    slot.replaceChildren(); slot.classList.remove('is-new');
     if (shotData[idx]) {
       const img = document.createElement('img'); img.src = shotData[idx]; img.alt = `Photo ${idx + 1}`;
       slot.append(img);
@@ -289,7 +380,8 @@ function renderShots() {
   });
   safeText($('#shotCounter'), `${shotData.length} / 4`);
   $('#resultPanel').hidden = true;
-  stripCanvas = null;
+  stripCanvas = null; stripSerial++;
+  decor = []; selectedDecor = null; renderDecor(); markStripUnsaved();
   refreshCameraControls();
 }
 function clearShots() { if (shooting) return; shotData = []; motionClips = []; $('#uploadPhotos').value = ''; renderShots(); toast('Fresh start! Ready for new memories. ♡'); }
@@ -304,13 +396,15 @@ $('#takePhotos').addEventListener('click', async () => {
       if (!cameraStream) break;
       let movie = null;
       if($('#captureMode').value === 'motion') movie = await recordMotionMoment();
+      if (!cameraStream) break; // left the booth mid-pose
       const still = captureShot();
-      sound('shutter');
+      sound('shutter'); flashScreen();
       shotData.push(still); motionClips.push(movie);
       renderShots();
-      await wait(500);
+      $$('.shot-slot')[shotData.length - 1].classList.add('is-new');
+      await wait(600);
     }
-    if (shotData.length === 4) await renderStrip();
+    if (shotData.length === 4) await renderStrip({ reveal: true });
   } catch (error) { console.error(error); toast('Could not take a photo. Please try again.'); }
   finally { shooting = false; $('#cameraCountdown').hidden = true; refreshCameraControls(); }
 });
@@ -325,6 +419,7 @@ $('#uploadPhotos').addEventListener('change', async event => {
   if (shooting) return;
   const files = [...event.target.files].filter(f => f.type.startsWith('image/'));
   if (!files.length) return;
+  if (shotData.length >= 4) { toast('You already have four photos. Tap Start over to make a new strip.'); event.target.value = ''; return; }
   const allowed = files.slice(0, 4 - shotData.length);
   try {
     for (const file of allowed) {
@@ -332,30 +427,104 @@ $('#uploadPhotos').addEventListener('change', async event => {
       const src = URL.createObjectURL(file);
       try {
         const img = await imageFromDataUrl(src);
-        const canvas = document.createElement('canvas'); canvas.width = 840; canvas.height = 630;
-        const ctx = canvas.getContext('2d'); ctx.filter = currentFilters();
-        coverDraw(ctx, img, 0, 0, 840, 630);
-        shotData.push(canvas.toDataURL('image/jpeg', .9)); motionClips.push(null);
+        shotData.push(photoFrom(img)); motionClips.push(null);
         renderShots();
       } finally { URL.revokeObjectURL(src); }
     }
-    if (shotData.length === 4) await renderStrip();
+    if (shotData.length === 4) await renderStrip({ reveal: true });
     else toast(`${shotData.length} of 4 photos ready. Add ${4 - shotData.length} more!`);
   } catch (error) { console.error(error); toast('One photo could not be opened. Try another file.'); }
   event.target.value = '';
 });
-function roundRect(ctx, x, y, w, h, r, fill) {
-  ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill();
+/* DECORATE — stickers the couple drops on a finished strip. x/y are 0–1 of the strip. */
+let decor = [];
+let selectedDecor = null;
+let stripSerial = 0;
+function markStripUnsaved() {
+  const button = $('#saveStrip');
+  button.disabled = false; button.textContent = '☁ Save to shared scrapbook';
 }
-async function renderStrip() {
+function placeSticker(el, item) {
+  el.style.left = `${item.x * 100}%`; el.style.top = `${item.y * 100}%`;
+  el.style.setProperty('--s', item.s); el.style.setProperty('--r', `${item.r}deg`);
+}
+function selectDecor(item) {
+  selectedDecor = item;
+  $('#decorTools').hidden = !item;
+  $$('.sticker', $('#decorLayer')).forEach((el, i) => el.classList.toggle('is-selected', decor[i] === item));
+}
+function renderDecor() {
+  const layer = $('#decorLayer'); layer.replaceChildren();
+  decor.forEach(item => {
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'sticker';
+    el.innerHTML = LoveStickers.svg(item.id);
+    el.setAttribute('aria-label', `${LoveStickers.names[item.id]} sticker. Drag it, or use the arrow keys to move it.`);
+    placeSticker(el, item);
+    LoveStickers.draggable(el, { box: layer, get: () => item,
+      set: pos => { Object.assign(item, pos); placeSticker(el, item); },
+      onPick: () => selectDecor(item), onDrop: markStripUnsaved });
+    el.addEventListener('focus', () => selectDecor(item));
+    el.addEventListener('keydown', event => {
+      const action = { Delete:'remove', Backspace:'remove', '+':'bigger', '=':'bigger', '-':'smaller', r:'rotate' }[event.key];
+      if (action) { event.preventDefault(); changeDecor(action); }
+    });
+    layer.append(el);
+  });
+  selectDecor(decor.includes(selectedDecor) ? selectedDecor : null);
+}
+function changeDecor(action) {
+  const item = selectedDecor; if (!item) return;
+  if (action === 'remove') { decor = decor.filter(other => other !== item); renderDecor(); }
+  else {
+    if (action === 'bigger') item.s = Math.min(2.6, item.s * 1.18);
+    if (action === 'smaller') item.s = Math.max(.45, item.s / 1.18);
+    if (action === 'rotate') item.r += 15;
+    placeSticker($$('.sticker', $('#decorLayer'))[decor.indexOf(item)], item);
+  }
+  markStripUnsaved();
+}
+LoveStickers.ids.forEach(id => {
+  const button = document.createElement('button'); button.type = 'button'; button.innerHTML = LoveStickers.svg(id);
+  button.setAttribute('aria-label', `Add ${LoveStickers.names[id].toLowerCase()} sticker`);
+  button.addEventListener('click', () => {
+    if (decor.length >= 30) { toast('That is a lot of stickers! Remove one to add another.'); return; }
+    const item = { id, x: .25 + Math.random() * .5, y: .2 + Math.random() * .6, s: 1, r: Math.round(Math.random() * 30 - 15) };
+    decor.push(item); selectedDecor = item; renderDecor(); markStripUnsaved(); sound('tap');
+  });
+  $('#stickerTray').append(button);
+});
+$$('[data-decor]').forEach(button => button.addEventListener('click', () => changeDecor(button.dataset.decor)));
+/* The printed strip plus its stickers, for saving and downloading. */
+async function decoratedStrip() {
+  const canvas = document.createElement('canvas'); canvas.width = stripCanvas.width; canvas.height = stripCanvas.height;
+  const ctx = canvas.getContext('2d'); ctx.drawImage(stripCanvas, 0, 0);
+  const base = canvas.width * ($('#stripBoard').classList.contains('is-grid') ? .17 : .26);
+  for (const item of decor) {
+    const art = await LoveStickers.image(item.id), size = base * item.s;
+    ctx.save(); ctx.translate(item.x * canvas.width, item.y * canvas.height); ctx.rotate(item.r * Math.PI / 180);
+    ctx.drawImage(art, -size / 2, -size / 2, size, size); ctx.restore();
+  }
+  return canvas;
+}
+function playPrinter() {
+  const printer = $('#printer');
+  $('#resultPanel').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+  if (reduceMotion()) return;
+  printer.classList.remove('is-printing'); void printer.offsetWidth; printer.classList.add('is-printing');
+  sound('print');
+  setTimeout(() => printer.classList.remove('is-printing'), 2700);
+}
+async function renderStrip({ reveal = false } = {}) {
   if (shotData.length !== 4) return;
+  const serial = ++stripSerial; // a newer change wins if two renders overlap
   try {
+    const cornerArt = { bows: 'bow', stars: 'star', hearts: 'heart' }[$('#boothStickers').value];
+    const corner = cornerArt ? await LoveStickers.image(cornerArt) : null;
     const imgs = await Promise.all(shotData.map(imageFromDataUrl));
     if (document.fonts?.ready) await document.fonts.ready;
     const layout = $('#boothLayout').value;
     const themeName = $('#boothFrame').value;
     const theme = frameStyles[themeName] || frameStyles.pink;
-    const stickerStyle = $('#boothStickers').value;
     const isGrid = layout === 'grid';
     const w = isGrid ? 1000 : 780;
     const h = isGrid ? 1150 : 2220;
@@ -378,15 +547,7 @@ async function renderStrip() {
       ctx.fillRect(x - 7, y - 7, pw + 14, ph + 14);
       coverDraw(ctx, img, x, y, pw, ph);
       if (themeName === 'pixel') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeRect(x, y, pw, ph); }
-      if (stickerStyle !== 'none') {
-        const sticker = stickerStyle === 'bows' ? '🎀' : stickerStyle === 'stars' ? '✦' : '♥';
-        ctx.font = `${isGrid ? 44 : 52}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.shadowColor = '#63415b'; ctx.shadowBlur = 5;
-        ctx.fillStyle = stickerStyle === 'stars' ? '#fff7a7' : '#ff8caf';
-        ctx.fillText(sticker, x + pw - 33, y + 61);
-        ctx.shadowBlur = 0;
-      }
+      if (corner) { const size = isGrid ? 88 : 112; ctx.drawImage(corner, x + pw - size * .78, y - size * .24, size, size); }
     });
     const d = new Date();
     ctx.fillStyle = theme.ink;
@@ -402,14 +563,17 @@ async function renderStrip() {
     ctx.fillText(`${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}    ✦    made with love`, w / 2, footerY + 50);
     ctx.font = `${isGrid ? 50 : 42}px sans-serif`;
     ctx.fillText('♡  ✦  ♡', w / 2, isGrid ? 1074 : 2177);
-    stripCanvas = canvas;
+    if (serial !== stripSerial) return;
+    stripCanvas = canvas; markStripUnsaved();
+    $('#stripBoard').classList.toggle('is-grid', isGrid);
     $('#previewMotion').hidden = !motionClips.some(Boolean);
     $('#downloadMotion').hidden = !motionClips.some(Boolean);
     $('#stripOutput').src = canvas.toDataURL('image/png');
     $('#resultPanel').hidden = false;
-    safeText($('#resultFeedback'), 'Your photos stay on your device unless you choose to save or share them.');
-    toast('Ta-da! Your photo keepsake is ready. ♡');
-    $('#resultPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (reveal) {
+      safeText($('#resultFeedback'), 'Your photos stay on your device unless you choose to save or share them.');
+      playPrinter();
+    }
   } catch (error) { console.error(error); toast('Could not assemble the photo strip.'); }
 }
 $('#boothLayout').addEventListener('change', () => { if (shotData.length === 4) renderStrip(); });
@@ -449,73 +613,22 @@ $('#downloadMotion').addEventListener('click',()=>{
 });
 $('#motionClose').addEventListener('click',()=>$('#motionDialog').close());
 $('#motionDialog').addEventListener('close',()=>{$('#motionPlayer').pause();$('#motionPlayer').removeAttribute('src');$('#motionPlayer').load();if(activeMotionUrl?.startsWith('blob:'))URL.revokeObjectURL(activeMotionUrl);activeMotionUrl=null;});
-$('#downloadStrip').addEventListener('click', () => {
+$('#downloadStrip').addEventListener('click', async () => {
   if (!stripCanvas) return;
-  const anchor = document.createElement('a');
-  anchor.href = stripCanvas.toDataURL('image/png');
-  anchor.download = `lovebooth-${new Date().toISOString().slice(0,10)}.png`;
-  document.body.append(anchor); anchor.click(); anchor.remove();
-  toast('Saved! Keep this little moment close. ♡');
+  try {
+    const blob = await canvasToBlob(await decoratedStrip(), 'image/png');
+    const url = URL.createObjectURL(blob), anchor = document.createElement('a');
+    anchor.href = url; anchor.download = `lovebooth-${manilaDay(new Date())}.png`;
+    document.body.append(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('Saved! Keep this little moment close. ♡');
+  } catch (error) { console.error(error); toast('Could not prepare the download. Please try again.'); }
 });
 
-/* SCRAPBOOK — signed private cloud for couple accounts, or IndexedDB fallback. */
-let memoryDb = null;
-let memoryDbUnavailable = false;
-const fallbackMemories = [];
-let activeObjectUrls = [];
-async function getMemoryDb() {
-  if (memoryDbUnavailable || !window.indexedDB) throw new Error('Local storage unavailable');
-  if (memoryDb) return memoryDb;
-  memoryDb = await new Promise((resolve, reject) => {
-    const request = indexedDB.open('LoveBoothMemoryBook', 1);
-    request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains('memories')) request.result.createObjectStore('memories', { keyPath: 'id' }); };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-    request.onblocked = () => reject(new Error('Memory book is open in another tab'));
-  });
-  return memoryDb;
-}
-async function dbOperation(mode, callback) {
-  const db = await getMemoryDb();
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction('memories', mode);
-    const req = callback(transaction.objectStore('memories'));
-    let result;
-    req.onsuccess = () => { result = req.result; };
-    req.onerror = () => reject(req.error);
-    transaction.oncomplete = () => resolve(result);
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
-  });
-}
-function randomId() { return `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
-async function addMemory(record) {
-  try { await dbOperation('readwrite', store => store.put(record)); }
-  catch (error) { memoryDbUnavailable = true; fallbackMemories.push(record); toast('Local memory storage is unavailable. This memory will last only until you close this page.'); }
-  await renderMemories();
-}
-async function loadMemories() {
-  if (memoryDbUnavailable) return [...fallbackMemories];
-  try { return await dbOperation('readonly', store => store.getAll()); }
-  catch { memoryDbUnavailable = true; return [...fallbackMemories]; }
-}
-async function removeMemory(id) {
-  if (!window.confirm('Remove this memory?')) return;
-  if (!memoryDbUnavailable) {
-    try { await dbOperation('readwrite', store => store.delete(id)); }
-    catch { toast('Could not delete memory. Please try again.'); return; }
-  } else {
-    const index = fallbackMemories.findIndex(item => item.id === id);
-    if (index !== -1) fallbackMemories.splice(index, 1);
-  }
-  await renderMemories();
-}
-async function renderMemories() {
-  activeObjectUrls.forEach(url => URL.revokeObjectURL(url)); activeObjectUrls = [];
-  // Never mix personal offline memories between private spaces.
-  const localItems = [];
-  const cloudItems = (window.LoveCloud?.records || []).map(item=>({...item,source:'cloud',date:item.memory_date,createdAt:Date.parse(item.created_at)}));
-  const items=[...cloudItems,...localItems].sort((a,b)=>b.createdAt-a.createdAt);
+/* SCRAPBOOK — private cloud album for the active space. */
+const displayTitle = item => String(item.title || '').startsWith('LoveBooth cover ·') ? 'Our cover photo ♡' : item.title;
+function renderMemories() {
+  const cloudItems = (window.LoveCloud?.records || []).map(item=>({...item,title:displayTitle(item),source:'cloud',date:item.memory_date,createdAt:Date.parse(item.created_at)}));
+  const items=cloudItems.sort((a,b)=>b.createdAt-a.createdAt);
   const grid = $('#memoryGrid'); grid.replaceChildren();
   safeText($('#memoryCount'), `(${items.length})`);
   if (!items.length) {
@@ -527,18 +640,18 @@ async function renderMemories() {
     empty.append(doodle, title, p, link); grid.append(empty); return;
   }
   items.forEach(record => {
-    const card = document.createElement('article'); card.className = 'memory-card';
-    let src = record.imageUrl || null;
-    if(record.image) {src=URL.createObjectURL(record.image);activeObjectUrls.push(src);}
+    const card = document.createElement('article'); card.className = record.kind === 'booth' ? 'memory-card is-strip' : 'memory-card';
+    card.dataset.id = record.id;
+    const src = record.imageUrl || null;
     if(src) {
       const img=document.createElement('img');img.src=src;img.alt=record.title;img.loading='lazy';
-      img.addEventListener('click',()=>showPhoto(src,record.title)); img.tabIndex=0;
-      img.addEventListener('keydown',e=>{if(e.key==='Enter')showPhoto(src,record.title);});
+      img.addEventListener('click',()=>showPhoto(src,record.title)); img.tabIndex=0; img.setAttribute('role','button');
+      img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPhoto(src,record.title);}});
       card.append(img);
     }
-    if(record.motion || record.motionUrl) {
+    if(record.motionUrl) {
       const play=document.createElement('button');play.className='memory-live';play.type='button';play.textContent='▶ Play Live moment';
-      play.addEventListener('click',()=>openMotion(record.motion || record.motionUrl));card.append(play);
+      play.addEventListener('click',()=>openMotion(record.motionUrl));card.append(play);
     }
     const meta = document.createElement('div'); meta.className = 'memory-meta';
     const textPart = document.createElement('div');
@@ -548,10 +661,8 @@ async function renderMemories() {
     textPart.append(title, time);
     const del = document.createElement('button'); del.type = 'button'; del.className = 'memory-delete'; del.textContent = 'Remove'; del.setAttribute('aria-label', `Remove memory ${record.title}`);
     del.addEventListener('click', async () => {
-      if(record.source==='cloud') {
-        if(!confirm('Remove this memory from our shared album?'))return;
-        try {await window.LoveCloud.remove(record);toast('Removed from our shared album.');}catch(e){toast(`Remove failed: ${e.message}`);}
-      } else removeMemory(record.id);
+      if(!confirm('Remove this memory from our shared album?'))return;
+      try {await window.LoveCloud.remove(record);toast('Removed from our shared album.');}catch(e){toast(`Remove failed: ${e.message}`);}
     });
     if(record.source==='cloud' && record.owner_id!==window.LoveCloud?.user?.id)del.hidden=true;
     if(record.source==='cloud') {const tag=document.createElement('span');tag.className='cloud-tag';tag.textContent='☁ Shared';textPart.append(tag);}
@@ -613,29 +724,35 @@ $('#memoryForm').addEventListener('submit', async event => {
 });
 $('#saveStrip').addEventListener('click', async () => {
   if (!stripCanvas) return;
-  const btn = $('#saveStrip'); btn.disabled = true;
+  const btn = $('#saveStrip'); btn.disabled = true; btn.textContent = 'Saving…';
+  const serial = stripSerial; let saved = false;
   try {
-    const blob = await optimizePhotoForCloud(stripCanvas);
+    const blob = await optimizePhotoForCloud(await decoratedStrip());
     if(window.LoveCloud?.user) {
       const clip=motionClips.find(Boolean)||null;
       const uploadMotion=clip?.size<=4*1024*1024?clip:null;
       await window.LoveCloud.save({ title:'From our LoveBooth ♡', date:manilaDay(new Date()), kind:'booth', image:blob, motion:uploadMotion });
       if(clip && !uploadMotion)toast('Live Moment clip was too large for cloud storage; still photo saved.');
-      safeText($('#resultFeedback'), 'Saved privately to both devices — streak updated! ♡');
+      safeText($('#resultFeedback'), 'Saved privately to your space. Streak updated! ♡');
     } else {
       throw new Error('Create or join a space to share this strip. You can still download the PNG.');
     }
+    saved = true;
     sound('win');toast('Your photo strip is in your private scrapbook!');window.dispatchEvent(new CustomEvent('lovebooth:celebrate',{detail:{kind:'photo'}}));
   } catch (error) {console.error(error);safeText($('#resultFeedback'),error.message);toast(error.message);}
-  finally { btn.disabled = false; }
+  finally {
+    // Stay disabled once saved, so a second tap cannot upload the same strip again.
+    if (saved && serial === stripSerial) btn.textContent = '♥ Saved to our scrapbook'; else markStripUnsaved();
+  }
 });
 renderMemories();
 
 /* FLAPPY DRAGON — native canvas game, supports tap, mouse and Space. */
 const dragonCanvas=$('#dragonCanvas'),dctx=dragonCanvas.getContext('2d');
+dctx.scale(2,2); // drawn at 420×480, rendered at twice that so text stays sharp
 let dragonState='ready',dragonY=225,dragonSpeed=0,dragonScore=0,dragonPipes=[],dragonFrame=0,dragonLast=0,dragonRaf=0;
 const dragonBestKey=()=>`lovebooth-dragon-best-${window.LoveCloud?.space?.id||'guest'}`;
-let dragonBest=Number(localStorage.getItem(dragonBestKey())||0);
+let dragonBest=Number(store.get(dragonBestKey())||0);
 safeText($('#dragonBest'),dragonBest);
 const dW=420,dH=480;
 function drawPixelBox(x,y,w,h,color){dctx.fillStyle=color;dctx.fillRect(Math.round(x),Math.round(y),w,h);}
@@ -677,14 +794,14 @@ function stopDragon(message){
 }
 function dragonLoop(now) {
   if(dragonState!=='playing')return;
-  const dt=Math.min(33,now-dragonLast||16)/16.667;
+  const dt=Math.max(0,Math.min(33,now-dragonLast))/16.667;
   dragonLast=now;dragonFrame+=dt;
   dragonSpeed+=.34*dt;dragonY+=dragonSpeed*dt;
   if(dragonFrame>100){dragonFrame=0;dragonPipes.push({x:dW+8,gapY:112+Math.random()*105,passed:false});}
   for(const pipe of dragonPipes){
     pipe.x-=2.1*dt;
     if(!pipe.passed && pipe.x+67<95){pipe.passed=true;dragonScore++;sound('point');safeText($('#dragonScore'),dragonScore);
-      if(dragonScore>dragonBest){dragonBest=dragonScore;localStorage.setItem(dragonBestKey(),dragonBest);safeText($('#dragonBest'),dragonBest);}}
+      if(dragonScore>dragonBest){dragonBest=dragonScore;store.set(dragonBestKey(),dragonBest);safeText($('#dragonBest'),dragonBest);}}
     const collideX=110+19>pipe.x && 110-19<pipe.x+67;
     const inGap=dragonY-23>=pipe.gapY-80 && dragonY+22<=pipe.gapY+172;
     if(collideX && !inGap){stopDragon();return;}
@@ -704,15 +821,11 @@ $('#startDragon').addEventListener('click',startDragon);
 dragonCanvas.addEventListener('pointerdown',e=>{e.preventDefault();flapDragon();});
 window.addEventListener('keydown',e=>{
   if(e.code!=='Space'||!location.hash.includes('arcade')||['INPUT','TEXTAREA','SELECT','BUTTON'].includes(document.activeElement?.tagName))return;
-  if($('#quizEditDialog').open)return;
+  if(document.querySelector('dialog[open]')||document.body.classList.contains('tour-is-open'))return;
   e.preventDefault();flapDragon();
 });
 drawDragonStage(0);
 window.addEventListener('hashchange',()=>{if(location.hash!=='#arcade'&&dragonState==='playing')stopDragon('Paused. Come back and try again!');});
-
-$('#gameDialogClose').addEventListener('click', () => $('#gameDialog').close());
-$('#gameDialogOkay').addEventListener('click', () => $('#gameDialog').close());
-$('#gameDialog').addEventListener('click', e => { if (e.target === $('#gameDialog')) $('#gameDialog').close(); });
 
 /* LITTLE LOVE QUIZ — edit the questions in config.js */
 let quizIndex = -1;
@@ -721,6 +834,13 @@ let quizSelected = false;
 let quizFinished = false;
 let quizQuestions = Array.isArray(conf.quizQuestions) ? conf.quizQuestions : [];
 
+function resetQuiz(heading) {
+  quizIndex = -1; quizScore = 0; quizFinished = false; quizSelected = false;
+  $('#quizNext').disabled = false; $('#quizNext').textContent = 'Start quiz ↗';
+  $('#quizBar').style.width = '0%';
+  safeText($('#quizProgress'), 'READY?'); safeText($('#quizFeedback'), ''); safeText($('#quizScore'), 'Made just for us ♡');
+  safeText($('#quizQuestion'), heading); $('#quizOptions').replaceChildren();
+}
 function presentQuestion() {
   if (!quizQuestions.length) { safeText($('#quizQuestion'), 'Add questions to config.js to play!'); return; }
   const q = quizQuestions[quizIndex];
@@ -751,13 +871,13 @@ function presentQuestion() {
   $('#quizNext').textContent = 'Pick an answer first ♡';
 }
 $('#quizNext').addEventListener('click', () => {
-  if (quizFinished) { quizFinished = false; quizIndex = -1; quizScore = 0; }
+  if (quizFinished) { quizFinished = false; quizIndex = -1; quizScore = 0; safeText($('#quizScore'), 'Made just for us ♡'); }
   quizIndex++;
   if (quizIndex >= quizQuestions.length) {
     quizFinished = true; sound('win');window.dispatchEvent(new CustomEvent('lovebooth:celebrate',{detail:{kind:'quiz'}}));
     $('#quizBar').style.width = '100%';
     safeText($('#quizProgress'), 'GAME COMPLETE');
-    safeText($('#quizQuestion'), `${quizScore} / ${quizQuestions.length} — a perfect little adventure! ♡`);
+    safeText($('#quizQuestion'), quizScore === quizQuestions.length ? `${quizScore} / ${quizQuestions.length}, a perfect score! ♡` : `${quizScore} / ${quizQuestions.length} sweet answers ♡`);
     $('#quizOptions').replaceChildren();
     const message = document.createElement('p'); message.className = 'quiz-empty';
     message.textContent = 'No matter the score, our little moments are the real prize. ✨';
@@ -770,20 +890,25 @@ $('#quizNext').addEventListener('click', () => {
 
 /* OPEN-WHEN LETTERS — content comes from config.js */
 let letters=Array.isArray(conf.letters)?conf.letters:[];
+// Lowercase only the first letter, so names inside a title keep their capitals.
+const lowerFirst=text=>/^I\b/.test(text)?text:text.charAt(0).toLowerCase()+text.slice(1);
 function renderLetters() {
   const grid=$('#letterGrid');grid.replaceChildren();
   letters.forEach((letter)=>{
-    const btn=document.createElement('button');btn.type='button';btn.className=`letter-card letter-${letter.color||'pink'}`;
+    const btn=document.createElement('button');btn.type='button';const tone=['blue','pink','cream','yellow','purple','rose'].includes(letter.color)?letter.color:'pink';
+    btn.className=`letter-card letter-${tone}`;
     const emoji=document.createElement('span');emoji.className='letter-icon';emoji.textContent=letter.emoji||'💌';
     const title=document.createElement('h3');title.textContent=letter.title||'For you';
     const desc=document.createElement('p');desc.textContent=letter.short||'A tiny love note';
     const link=document.createElement('span');link.className='letter-open';link.textContent='Open this letter ↗';
     btn.append(emoji,title,desc,link);
     btn.addEventListener('click',()=>{
-      safeText($('#dialogTitle'),`When ${(letter.title||'you need me').toLowerCase()}...`);
+      safeText($('#dialogTitle'),`When ${lowerFirst(letter.title||'you need me')}...`);
       safeText($('#dialogBody'),letter.body||'You deserve all the love in the world. ♡');
       safeText($('#dialogSignature'),`Always, ${$('#yourNameSignature').textContent||'me'} ♡`);
-      $('#letterDialog').showModal();sound('tap');
+      $('#letterDialog').className=`letter-dialog letter-${tone}`;
+      $('.letter-paper .dialog-icon').textContent=letter.emoji||'💌';
+      $('#letterDialog').showModal();$('.letter-paper').scrollTop=0;sound('paper');
     });grid.append(btn);
   });
 }
@@ -805,17 +930,17 @@ function renderFeaturedCloud() {
   $('#featuredGallery').hidden=!items.length;
   items.forEach(item=>{
     const figure=document.createElement('figure');figure.className='featured-photo';
-    const img=document.createElement('img');img.src=item.imageUrl;img.alt=item.title;img.loading='lazy';
-    const caption=document.createElement('figcaption');caption.textContent=item.title;
+    const img=document.createElement('img');img.src=item.imageUrl;img.alt=displayTitle(item);img.loading='lazy';
+    const caption=document.createElement('figcaption');caption.textContent=displayTitle(item);
     const button=document.createElement('button');button.type='button';button.className='featured-open';
-    button.setAttribute('aria-label',`View ${item.title}`);
-    button.addEventListener('click',()=>showPhoto(item.imageUrl,item.title));
+    button.setAttribute('aria-label',`View ${displayTitle(item)}`);
+    button.addEventListener('click',()=>showPhoto(item.imageUrl,displayTitle(item)));
     figure.append(img,caption,button);grid.append(figure);
   });
 }
 function showPhoto(url,title='Our little moment ♡') {
   safeText($('#photoDialogTitle'),title);
-  $('#photoDialogImage').src=url;
+  $('#photoDialogImage').src=url;$('#photoDialogImage').alt=title;
   $('#photoDialog').showModal();sound('tap');
 }
 $('#photoDialogClose').addEventListener('click',()=>$('#photoDialog').close());
@@ -844,11 +969,9 @@ window.addEventListener('lovecloud:session',()=>{
 });
 window.addEventListener('lovecloud:quiz',event=>{
   if(Array.isArray(event.detail)) {
-    quizQuestions=event.detail.length?event.detail:(conf.quizQuestions||[]);
-    quizIndex=-1;quizFinished=false;quizScore=0;
-    $('#quizNext').disabled=false;$('#quizNext').textContent='Start quiz ↗';
-    safeText($('#quizQuestion'),'Ready for our customized love quiz?');
-    $('#quizOptions').replaceChildren();
+    const custom=event.detail.length>0;
+    quizQuestions=custom?event.detail:(conf.quizQuestions||[]);
+    resetQuiz(custom?'Ready for our customized love quiz?':'Ready for a tiny love quiz?');
   }
 });
 
@@ -891,8 +1014,7 @@ $('#saveQuizQuestions').addEventListener('click',async()=>{
     if(!window.LoveCloud?.space)throw new Error('Create or join a space before saving its quiz.');
     await window.LoveCloud.saveQuiz(questions);
     quizQuestions=questions;
-    quizIndex=-1;quizScore=0;quizFinished=false;$('#quizNext').disabled=false;$('#quizNext').textContent='Start quiz ↗';
-    $('#quizOptions').replaceChildren();safeText($('#quizQuestion'),'Ready for our custom quiz? ♡');
+    resetQuiz('Ready for our custom quiz? ♡');
     $('#quizEditDialog').close();sound('win');
     toast('Quiz saved for your private space! ♡');
   } catch(error){safeText($('#quizEditStatus'),`Could not sync quiz: ${error.message}`);}
@@ -902,6 +1024,15 @@ updateStreak();
 
 /* PRIVATE SPACE PERSONALIZATION */
 const spaceDialog=$('#spaceSettingsDialog');
+let lastBoothPrefs='';
+/* The date in Customize, or anniversaryDate in config.js, turns the tag under the Polaroids into a counter. */
+function renderDaysTogether(date){
+  const start=/^\d{4}-\d{2}-\d{2}$/.test(date||'')?Date.parse(`${date}T00:00:00Z`):NaN;
+  const days=Math.floor((Date.parse(`${manilaDay(new Date())}T00:00:00Z`)-start)/86400000);
+  const show=Number.isFinite(days)&&days>=0;
+  safeText($('#daysTogether'),show?`${days.toLocaleString('en-US')} DAY${days===1?'':'S'}`:'GOOD TIMES');
+  safeText($('#daysTogetherLabel'),show?'TOGETHER, AND COUNTING':'ARE MADE TOGETHER');
+}
 const defaultLetters=Array.isArray(conf.letters)?conf.letters:[];
 let lastSpaceId=null;
 function applySpaceSettings(settings){
@@ -910,6 +1041,11 @@ function applySpaceSettings(settings){
   letters=Array.isArray(settings.letters)&&settings.letters.length?settings.letters:defaultLetters;
   renderLetters();
   const prefs=settings.booth_preferences||{};
+  renderDaysTogether(prefs.anniversary||conf.anniversaryDate);
+  // A partner saving a song or letter must not reset the booth while you are using it.
+  const {music_links,anniversary,...boothPrefs}=prefs,signature=JSON.stringify(boothPrefs);
+  if(signature===lastBoothPrefs)return;
+  lastBoothPrefs=signature;
   if(prefs.frame && [...$('#boothFrame').options].some(opt=>opt.value===prefs.frame))$('#boothFrame').value=prefs.frame;
   if(typeof prefs.caption==='string')$('#boothCaption').value=prefs.caption.slice(0,42);
   for(const [id,key] of [['boothLayout','layout'],['boothFilter','filter'],['boothStickers','stickers'],['boothCountdown','countdown']]){
@@ -925,16 +1061,17 @@ window.addEventListener('lovecloud:session',()=>{
     lastSpaceId=id;
     // Prevent displaying one space's personalized content in another space.
     applySpaceSettings({her_name:'cutie',your_name:'your favorite person',letters:defaultLetters,booth_preferences:{frame:'pink',layout:'strip',filter:'natural',stickers:'hearts',countdown:'3',caption:'you + me = ♡'}});
-    dragonBest=Number(localStorage.getItem(dragonBestKey())||0);safeText($('#dragonBest'),dragonBest);
+    dragonBest=Number(store.get(dragonBestKey())||0);safeText($('#dragonBest'),dragonBest);
     quizQuestions=Array.isArray(conf.quizQuestions)?conf.quizQuestions:[];
-    quizIndex=-1;quizScore=0;quizFinished=false;$('#quizNext').disabled=false;$('#quizNext').textContent='Start quiz ↗';
-    safeText($('#quizQuestion'),'Ready for a little love quiz? ♡');$('#quizOptions').replaceChildren();
+    resetQuiz('Ready for a tiny love quiz?');
   }
 });
 $('#customizeSpace').addEventListener('click',()=>{
   const settings=window.LoveCloud?.settings||{};
   $('#spaceHerName').value=settings.her_name||'cutie';
   $('#spaceYourName').value=settings.your_name||'your favorite person';
+  $('#spaceAnniversary').value=settings.booth_preferences?.anniversary||'';
+  $('#spaceAnniversary').max=manilaDay(new Date());
   $('#spaceDefaultFrame').value=settings.booth_preferences?.frame||'pink';
   $('#spaceDefaultLayout').value=settings.booth_preferences?.layout||'strip';
   $('#spaceDefaultFilter').value=settings.booth_preferences?.filter||'natural';
@@ -962,9 +1099,11 @@ $('#spaceSettingsForm').addEventListener('submit',async event=>{
     }));
     await window.LoveCloud.saveSettings({
       her_name:$('#spaceHerName').value.trim(),your_name:$('#spaceYourName').value.trim(),
-      letters:edited,booth_preferences:{frame:$('#spaceDefaultFrame').value,layout:$('#spaceDefaultLayout').value,filter:$('#spaceDefaultFilter').value,stickers:$('#spaceDefaultStickers').value,countdown:$('#spaceDefaultCountdown').value,caption:$('#spaceDefaultCaption').value.trim()}
+      letters:edited,booth_preferences:{frame:$('#spaceDefaultFrame').value,layout:$('#spaceDefaultLayout').value,filter:$('#spaceDefaultFilter').value,stickers:$('#spaceDefaultStickers').value,countdown:$('#spaceDefaultCountdown').value,caption:$('#spaceDefaultCaption').value.trim(),anniversary:$('#spaceAnniversary').value}
     });
     spaceDialog.close();toast('Your space has been customized! ♡');sound('win');
   }catch(error){safeText($('#spaceSettingsStatus'),error.message||'Could not save settings.');}
   finally{button.disabled=false;}
 });
+renderDaysTogether(conf.anniversaryDate);
+LoveStickers.paint();

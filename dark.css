@@ -1,0 +1,170 @@
+/* LoveBooth after dark. Loads last and owns every dark colour, so the palette lives in one place.
+
+   How the colours are chosen
+   - One hue for every ground and panel: midnight violet (about 290 degrees), low in colour.
+     Rooms used to have maroon, brown and teal grounds that fought the mauve panels on top.
+   - Depth is lightness, not a new hue: ground, panel, raised, hover.
+   - Pink is the lead. Violet is its neighbour on the wheel, so the two sit together calmly.
+   - Each room adds one pastel accent, all at the same lightness, so none shouts over another.
+   - Bright colours are softened, because saturated colour vibrates against a dark ground.
+   Roughly 60% ground, 30% panels, 10% accent. */
+html:root[data-theme=dark]{
+  color-scheme:dark;
+  --d-ground:#17132A;--d-panel:#211B3A;--d-raised:#2D254D;--d-hover:#3B3163;
+  --d-line:#43386D;--d-edge:#8678B8;            /* edge: 3:1 outline for fields */
+  --d-text:#F4EFFF;--d-soft:#C5BAE2;
+  --d-pink:#FF93C6;--d-on:#2B1030;
+  --lead:var(--d-pink);--room:var(--lead);
+  --ground:var(--d-ground);--ground-dot:#231D3E;
+  --cream:var(--d-ground);--paper:var(--d-panel);--ink:var(--d-text);--muted:var(--d-soft);--line:var(--d-line);
+  --pink:var(--lead);--pink-dark:var(--lead);--pink-pale:var(--d-raised);--brand-accent:var(--room);
+  --peach:var(--d-raised);--lilac:var(--d-raised);--violet:#CDB5FF;--yellow:#FFE08F;
+  --v2-ink:var(--d-text);--v2-soft:var(--d-raised);--v2-line:var(--d-line);
+  --sticker-shadow:drop-shadow(0 3px 3px rgb(6 3 18/.5));
+}
+html:root[data-theme=dark][data-accent=lavender]{--lead:#CDB5FF}
+html:root[data-theme=dark][data-accent=peach]{--lead:#FFB79E}
+html:root[data-theme=dark][data-room=arcade]{--room:#8FE0EE}
+html:root[data-theme=dark][data-room=scrapbook]{--room:#B7C1FF}
+html:root[data-theme=dark][data-room=letters]{--room:#FFE08F}
+html:root[data-theme=dark][data-room=music]{--room:#CDB5FF}
+
+/* frame */
+html:root[data-theme=dark] .top-ribbon{background:var(--d-raised);color:var(--lead);border-color:var(--d-line)}
+html:root[data-theme=dark] .site-header,html:root[data-theme=dark] .mobile-nav{background:#1B1630;border-color:var(--d-line)}
+html:root[data-theme=dark] .site-footer{background:#130F24;border-color:var(--d-line)}
+html:root[data-theme=dark] .site-nav a,html:root[data-theme=dark] .mobile-nav a{color:var(--d-soft)}
+html:root[data-theme=dark] .site-nav a:hover{background:var(--d-raised);color:var(--d-text)}
+html:root[data-theme=dark] .site-nav a.is-active,html:root[data-theme=dark] .mobile-nav a.is-active{background:var(--d-hover);color:var(--room)}
+html:root[data-theme=dark] .utility-btn,html:root[data-theme=dark] .menu-toggle,html:root[data-theme=dark] .icon-btn,html:root[data-theme=dark] .mobile-tour-btn,html:root[data-theme=dark] .mobile-palette-btn,html:root[data-theme=dark] .btn-light,html:root[data-theme=dark] .btn-outline{background:var(--d-raised);color:var(--d-text);border-color:var(--d-line)}
+html:root[data-theme=dark] :is(.utility-btn,.menu-toggle,.icon-btn,.btn-light,.btn-outline):is(:hover,:focus-visible):not(:disabled){background:var(--d-hover);color:var(--d-text)}
+html:root[data-theme=dark] .wordmark-star{color:var(--violet)}
+html:root[data-theme=dark] .to-top,html:root[data-theme=dark] .footer-note,html:root[data-theme=dark] .site-footer p{color:var(--d-soft)}
+
+/* one lead colour for the main action: soft fill, dark label */
+html:root[data-theme=dark] .btn-hot,html:root[data-theme=dark] .top-ribbon .btn-hot{background:var(--lead);border-color:var(--lead);color:var(--d-on);box-shadow:inset 0 -4px 0 rgb(43 16 48/.18),0 10px 18px -12px var(--lead)}
+html:root[data-theme=dark] .btn-hot::before{opacity:.4}
+html:root[data-theme=dark] .btn-dark,html:root[data-theme=dark] .game-quiz #quizNext.btn-dark{background:var(--d-hover);color:var(--d-text);border:2px solid var(--d-edge);box-shadow:none}
+html:root[data-theme=dark] .game-quiz #quizNext.btn-dark:is(:hover,:focus-visible):not(:disabled){background:#4A3E7A;color:#fff;border-color:var(--room)}
+html:root[data-theme=dark] .game-quiz #quizNext.btn-dark:disabled{color:var(--d-soft)}
+html:root[data-theme=dark] :is(button,a,input,select,textarea):focus-visible,html:root[data-theme=dark] .upload-button:focus-within{outline-color:var(--room)}
+
+/* words */
+html:root[data-theme=dark] :is(h1,h2,h3,strong){color:var(--d-text)}
+html:root[data-theme=dark] p,html:root[data-theme=dark] .page-heading p,html:root[data-theme=dark] .hero-signature,html:root[data-theme=dark] .music-smallprint,html:root[data-theme=dark] .memory-empty p,html:root[data-theme=dark] .feature-card p,html:root[data-theme=dark] .letter-card p,html:root[data-theme=dark] .hero-hint{color:var(--d-soft)}
+html:root[data-theme=dark] :is(h1,h2,p) em,html:root[data-theme=dark] .text-link,html:root[data-theme=dark] .tour-inline,html:root[data-theme=dark] .feature-link{color:var(--room)}
+html:root[data-theme=dark] .eyebrow,html:root[data-theme=dark] .micro-label,html:root[data-theme=dark] .panel-top>span:last-child,html:root[data-theme=dark] .wall-heading h2 span,html:root[data-theme=dark] .letters-intro,html:root[data-theme=dark] .letters-intro p{color:var(--room)}
+html:root[data-theme=dark] .control-hint,html:root[data-theme=dark] .muted,html:root[data-theme=dark] .game-message,html:root[data-theme=dark] .quiz-empty,html:root[data-theme=dark] .quiz-progress,html:root[data-theme=dark] .result-feedback,html:root[data-theme=dark] .cloud-tag,html:root[data-theme=dark] .memory-card time,html:root[data-theme=dark] .mini-player-note,html:root[data-theme=dark] .mini-player-volume label{color:var(--d-soft)}
+
+/* panels: same hue, one step lighter */
+html:root[data-theme=dark] .panel,html:root[data-theme=dark] .letter-card,html:root[data-theme=dark] .memory-card,html:root[data-theme=dark] .quiz-edit-row,html:root[data-theme=dark] .memory-add,html:root[data-theme=dark] .couple-cloud,html:root[data-theme=dark] .featured-gallery,html:root[data-theme=dark] .streak-banner,html:root[data-theme=dark] .scrapbook-heading,html:root[data-theme=dark] .game-card,html:root[data-theme=dark] .game-quiz,html:root[data-theme=dark] .dragon-card,html:root[data-theme=dark] .music-card,html:root[data-theme=dark] .feature-card,html:root[data-theme=dark] .result-panel{background:var(--d-panel);color:var(--d-text);border-color:var(--d-line);box-shadow:0 22px 30px -24px rgb(6 3 18/.9)}
+html:root[data-theme=dark] .hero-howto,html:root[data-theme=dark] .start-here-card,html:root[data-theme=dark] .privacy-sticker,html:root[data-theme=dark] .camera-help,html:root[data-theme=dark] .memory-empty,html:root[data-theme=dark] .little-banner,html:root[data-theme=dark] .music-local-option,html:root[data-theme=dark] .featured-photo,html:root[data-theme=dark] .music-track,html:root[data-theme=dark] .quiz-box,html:root[data-theme=dark] .space-storage,html:root[data-theme=dark] .space-id-label{background:var(--d-raised);color:var(--d-text);border-color:var(--d-line);box-shadow:none}
+html:root[data-theme=dark] :is(.hero-howto,.start-here-card,.privacy-sticker,.camera-help) :is(p,small),html:root[data-theme=dark] .privacy-sticker small,html:root[data-theme=dark] .featured-photo figcaption,html:root[data-theme=dark] .featured-gallery .control-hint{color:var(--d-soft)}
+html:root[data-theme=dark] .hero-howto{color:var(--d-soft)}
+html:root[data-theme=dark] .little-banner{border:2px dashed var(--d-edge)}
+html:root[data-theme=dark] .little-banner span{color:var(--lead)}
+
+/* fields */
+html:root[data-theme=dark] input:not([type=file],[type=range]),html:root[data-theme=dark] select,html:root[data-theme=dark] textarea,html:root[data-theme=dark] #spaceSwitcher,html:root[data-theme=dark] .studio-controls :is(input:not([type=file]),select),html:root[data-theme=dark] .memory-add input:not([type=file]),html:root[data-theme=dark] .music-add-form input,html:root[data-theme=dark] .space-form :is(input,select){background:var(--d-ground);color:var(--d-text);border-color:var(--d-edge);color-scheme:dark}
+html:root[data-theme=dark] :is(input,textarea)::placeholder{color:#A79BCB}
+html:root[data-theme=dark] select option{background:var(--d-panel);color:var(--d-text)}
+html:root[data-theme=dark] :is(.studio-controls,.memory-add,.space-form,.space-settings-form,.space-letter-fields,.music-add-form,.music-local-option) label{color:var(--d-text)}
+html:root[data-theme=dark] .upload-button,html:root[data-theme=dark] .studio-controls .upload-button{background:none;color:var(--d-text);border-color:var(--d-edge)}
+html:root[data-theme=dark] .upload-button:hover,html:root[data-theme=dark] .studio-controls .upload-button:hover{background:var(--d-raised)}
+html:root[data-theme=dark] .space-tabs button.is-active,html:root[data-theme=dark] #showJoinSpace.is-active,html:root[data-theme=dark] #showCreateSpace.is-active{background:var(--d-hover);color:var(--room);border-color:var(--room)}
+
+/* home: the photo pile stays paper, only dimmed */
+html:root[data-theme=dark] .hero-art{background:linear-gradient(150deg,#4A3A78,#30285A);box-shadow:inset 0 0 0 14px rgb(255 255 255/.04)}
+html:root[data-theme=dark] .hero-copy h1 em{color:#D81B72}
+html:root[data-theme=dark] .underlined{background:linear-gradient(transparent 80%,rgb(255 147 198/.55) 80%)}
+html:root[data-theme=dark] .wordmark .mark-heart,html:root[data-theme=dark] .mark-heart{color:var(--lead)}
+html:root[data-theme=dark] .cover-polaroid{background:#F1ECFA}
+html:root[data-theme=dark] .pink-photo{background:#E9A3C6}
+html:root[data-theme=dark] .lilac-photo{background:#A5D5E2}
+html:root[data-theme=dark] .cover-polaroid .lilac-photo .cover-placeholder{color:#8E2A63}
+html:root[data-theme=dark] .polaroid-caption{color:#4A3658}
+html:root[data-theme=dark] .art-sticker{background:#F4DC8A;color:#4A3658;box-shadow:0 6px 0 #BFA24E}
+html:root[data-theme=dark] .art-note{background:#EFE3A6;border-color:#CDBB6B;color:#4A3658}
+html:root[data-theme=dark] .art-date{background:#F1ECFA;border-color:#C9B6EA}
+html:root[data-theme=dark] .feature-studio{--room:#FF93C6}
+html:root[data-theme=dark] .feature-arcade{--room:#8FE0EE}
+html:root[data-theme=dark] .feature-scrap{--room:#FFE08F}
+html:root[data-theme=dark] .feature-letters{--room:#CDB5FF}
+html:root[data-theme=dark] .feature-card .feature-number{color:var(--room)}
+html:root[data-theme=dark] .feature-card:hover{background:var(--d-raised)}
+
+/* booth */
+html:root[data-theme=dark] .camera-shell{background:var(--d-raised);box-shadow:0 22px 30px -24px rgb(6 3 18/.9)}
+html:root[data-theme=dark] .camera-stage{background:var(--d-ground);border-color:var(--d-line)}
+html:root[data-theme=dark] .camera-placeholder h3{color:var(--d-text)}
+html:root[data-theme=dark] .camera-placeholder p{color:var(--d-soft)}
+html:root[data-theme=dark] .camera-corner{border-color:var(--room)}
+html:root[data-theme=dark] .placeholder-camera{background:var(--d-hover);border-color:var(--d-edge);color:var(--d-text)}
+html:root[data-theme=dark] .placeholder-camera span{color:var(--room)}
+html:root[data-theme=dark] .shot-slot{background:var(--d-ground);border-color:var(--d-edge)}
+html:root[data-theme=dark] .shot-slot>span{color:var(--d-soft)}
+html:root[data-theme=dark] .printer-slot{background:#4A3E7A;box-shadow:inset 0 -9px 0 #100C20}
+html:root[data-theme=dark] .sticker-tray button{background:var(--d-raised)}
+html:root[data-theme=dark] .sticker-tray button:hover{background:var(--d-hover)}
+
+/* arcade */
+html:root[data-theme=dark] .game-card{border-color:var(--d-edge);box-shadow:none}
+html:root[data-theme=dark] .game-scoreline,html:root[data-theme=dark] .dragon-card .game-scoreline{background:var(--d-ground);color:var(--d-text)}
+html:root[data-theme=dark] .quiz-progress-track{background:var(--d-hover)}
+html:root[data-theme=dark] .quiz-progress-track span{background:var(--room)}
+html:root[data-theme=dark] .arcade-footer-note,html:root[data-theme=dark] .letter-signoff{color:var(--d-soft)}
+html:root[data-theme=dark] .quiz-option{background:var(--d-panel);color:var(--d-text);border-color:var(--d-edge)}
+html:root[data-theme=dark] .quiz-option:hover:not(:disabled){background:var(--d-hover)}
+html:root[data-theme=dark] .quiz-option.correct{background:#1F5A52;border-color:#7FE0C6;color:#fff}
+html:root[data-theme=dark] .quiz-option.wrong{background:#5E2A4C;border-color:#FF93C6;color:#fff}
+html:root[data-theme=dark] .pixel-tag{background:var(--d-hover);color:var(--room)}
+
+/* scrapbook */
+html:root[data-theme=dark] #spaceStorageProgress{appearance:none;height:8px;border:0;border-radius:9px;overflow:hidden;background:var(--d-ground)}
+html:root[data-theme=dark] #spaceStorageProgress::-webkit-progress-bar{background:var(--d-ground)}
+html:root[data-theme=dark] #spaceStorageProgress::-webkit-progress-value{background:var(--room)}
+html:root[data-theme=dark] #spaceStorageProgress::-moz-progress-bar{background:var(--room)}
+html:root[data-theme=dark] input[type=file],html:root[data-theme=dark] .memory-add input[type=file]{background:var(--d-ground);color:var(--d-text);border-color:var(--d-edge)}
+html:root[data-theme=dark] input[type=file]::file-selector-button{background:var(--d-hover);color:var(--d-text);border:0;border-radius:99px;padding:7px 12px}
+html:root[data-theme=dark] .memory-heart,html:root[data-theme=dark] .memory-delete,html:root[data-theme=dark] .memory-live{background:var(--d-raised);border-color:var(--d-line);color:var(--d-text)}
+html:root[data-theme=dark] .memory-heart[aria-pressed=true]{background:#5A2C58;border-color:var(--lead);color:#FFD3E8}
+html:root[data-theme=dark] .memory-card:hover{box-shadow:0 26px 32px -20px rgb(6 3 18)}
+html:root[data-theme=dark] .streak-banner strong{color:var(--d-text)}
+
+/* letters: each card keeps its own envelope colour as a small accent */
+html:root[data-theme=dark] .letter-blue{--tone:#8FE0EE}
+html:root[data-theme=dark] .letter-pink{--tone:#FF93C6}
+html:root[data-theme=dark] .letter-cream{--tone:#F3E3C8}
+html:root[data-theme=dark] .letter-yellow{--tone:#FFE08F}
+html:root[data-theme=dark] .letter-purple{--tone:#CDB5FF}
+html:root[data-theme=dark] .letter-rose{--tone:#FFA9B8}
+html:root[data-theme=dark] .letter-card .letter-open{color:var(--tone)}
+html:root[data-theme=dark] .letter-card:hover{background:var(--d-raised);border-color:var(--tone)}
+html:root[data-theme=dark] .letter-dialog{--env:var(--tone);--flap:color-mix(in srgb,var(--tone) 88%,#000)}
+html:root[data-theme=dark] .letter-paper{background:repeating-linear-gradient(transparent 0 33px,#DCD0F0 33px 34px) local #F1ECFA}
+html:root[data-theme=dark] .letter-paper h2,html:root[data-theme=dark] .letter-paper p{color:#35244A}
+html:root[data-theme=dark] .letter-paper :is(.micro-label,.dialog-signature){color:#A01A5C}
+
+/* music, dialogs, tour */
+html:root[data-theme=dark] .music-feature-art{background:var(--d-raised);color:var(--room)}
+html:root[data-theme=dark] .music-feature-art span{color:var(--room)}
+html:root[data-theme=dark] .music-track-icon{background:var(--d-hover);color:var(--room)}
+html:root[data-theme=dark] .music-track-play,html:root[data-theme=dark] .music-track-remove,html:root[data-theme=dark] .music-dock-actions button{background:var(--d-hover);color:var(--d-text);border-color:var(--d-line)}
+html:root[data-theme=dark] .music-dock,html:root[data-theme=dark] .mini-vinyl-dock{background:var(--d-raised);color:var(--d-text);border-color:var(--d-edge)}
+html:root[data-theme=dark] .music-dock-header{background:var(--d-hover)}
+html:root[data-theme=dark] .music-dock-body a{color:var(--violet)}
+html:root[data-theme=dark] .love-dialog,html:root[data-theme=dark] .game-dialog,html:root[data-theme=dark] .tour-dialog{background:var(--d-panel);color:var(--d-text);border-color:var(--d-edge)}
+html:root[data-theme=dark] .tour-dialog h2{color:var(--d-text)}
+html:root[data-theme=dark] .tour-dialog #tourDescription{color:var(--d-soft)}
+html:root[data-theme=dark] .tour-dialog :is(.tour-kicker,.tour-progress),html:root[data-theme=dark] .tour-secondary button{color:var(--lead)}
+html:root[data-theme=dark] .tour-illustration{background:var(--d-hover);box-shadow:none}
+html:root[data-theme=dark] .tour-dots span{background:var(--d-edge)}
+html:root[data-theme=dark] .tour-dots span[aria-current=step]{background:var(--lead)}
+html:root[data-theme=dark] .settings-tabs [role=tab]{background:var(--d-raised);color:var(--d-text);border-color:var(--d-line)}
+html:root[data-theme=dark] .settings-tabs [role=tab][aria-selected=true]{background:var(--lead);color:var(--d-on);border-color:var(--lead)}
+html:root[data-theme=dark] .dialog-close{background:var(--d-hover);color:var(--d-text)}
+html:root[data-theme=dark] .letter-paper .dialog-close{background:#DDD0F2;color:#35244A}
+html:root[data-theme=dark] :is(.love-dialog,.letter-dialog,.game-dialog,.tour-dialog)::backdrop{background:rgb(10 7 24/.78)}
+html:root[data-theme=dark] .game-card .game-scoreline.game-scoreline{background:var(--d-ground)}
+html:root[data-theme=dark] .mini-player-kicker{color:var(--lead)}
+html:root[data-theme=dark] .dragon-headline{background:var(--d-ground);color:var(--d-text)}

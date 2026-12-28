@@ -66,7 +66,13 @@ Create a **new GitHub repository**, e.g. `LoveBooth-Spaces`, and upload the cont
 
 ```text
 index.html                 Static responsive UI with create/join/switch space controls
-style.css                  Light/dark themes, desktop/tablet/mobile layouts
+style.css                  Base layout, light/dark themes, responsive rules
+lovebooth-v2.css           V2 additions: tour, tabs, cover photos, flavors
+stickers.css               Room colours, stickers, printer, letters, page transitions
+dark.css                   The whole dark palette in one place (loads after everything)
+stickers.js                Sticker art plus drag-and-drop, shared by home page, strips and confetti
+lovebooth-v2.js            Tour, flavors, cover photos, hearts, home page stickers
+music.js                   Mini record player
 app.js                     Photobooth, Live Moment, arcade, editable letters and quizzes
 config.js                  Generic public defaults only — no private couple photos
 cloud.js                   Persistent anonymous Supabase sessions and scoped CRUD
@@ -80,14 +86,25 @@ README.md                  This guide
 
 - Supabase is **required** for shared groups, storage, and cross-device streaks. Without it, the website's camera/download/game can still work, but group creation and sharing do not.
 - Live Moment creates a still photo + a short replayable clip, not Apple's native Live Photo file format. Mobile camera access requires HTTPS or localhost and camera permission.
-- Photos are uploaded only when you click a save/upload action. Videos and photos are limited to 14 MB each.
+- Photos are uploaded only when you click a save/upload action. Photos are compressed to under 1 MB and Live moment clips are limited to 4 MB.
 - Someone with the shared group password has access to its memories and can change its questions/letters; choose a strong password and share it carefully. For password changes, space-member removal, or recovering a full couple space, additional administrative controls must be implemented; this version does not claim to provide them.
 - The frontend source has been syntax- and layout-tested locally, but **real Supabase group creation, RLS and cross-device access need testing with your own newly configured Supabase project before relying on privacy claims**.
 
 
-## Dark mode contrast fix
+## Stickers and motion
 
-This package includes a dark-mode contrast patch at the bottom of `style.css`. It corrects photobooth inputs, labels, camera-switch and upload controls, placeholders, and low-contrast text without changing the light theme or responsive breakpoints.
+- After a strip prints, tap a sticker to add it, then drag it. Smaller, Bigger, Turn and Remove work on
+  the selected one. Keyboard: arrows move, `+`/`-` resize, `R` turns, Delete removes.
+- Home page stickers can be dragged too; their positions stay on that device.
+- **Together since** in Customize (or `anniversaryDate` in `config.js`) shows a days-together count on the home page.
+- People who turn on *reduce motion* on their device get no animations.
+- After editing a CSS or JS file, raise its `?v=` number in `index.html` so phones load the new copy.
+
+## Dark mode
+
+`dark.css` owns every dark colour. All grounds and panels share one midnight-violet hue and get lighter
+as they come forward; pink leads, and each room adds one pastel accent. To adjust it, change the `--d-*`,
+`--lead` and `--room` values at the top of that file.
 
 ## ♫ Mini vinyl music player (private beta)
 

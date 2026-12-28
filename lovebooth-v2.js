@@ -46,25 +46,25 @@
   syncAccent();
 
   /* Non-distracting, reduced-motion-aware celebration after real actions. */
+  const burstArt = ['heart','star','sparkle','bow','flower','butterfly'];
   function sparkle(origin) {
     if (reducedMotion) return;
     const host = $('#loveConfetti');
     if (!host) return;
-    const center = origin?.getBoundingClientRect();
-    const x = center ? center.left + center.width/2 : window.innerWidth/2;
-    const y = center ? center.top + center.height/2 : window.innerHeight*.5;
-    const particles = [];
-    for (let i=0; i<7; i++) {
+    const box = origin?.getBoundingClientRect();
+    const x = box ? box.left + box.width/2 : innerWidth/2;
+    const y = box ? box.top + box.height/2 : innerHeight*.45;
+    const count = origin ? 8 : 18, reach = origin ? 110 : Math.min(innerWidth,innerHeight)*.55;
+    const particles = Array.from({length:count},(_,i) => {
+      const angle = i/count*Math.PI*2 + Math.random()*.4, far = reach*(.55+Math.random()*.45);
       const span = document.createElement('span');
       span.className = 'love-particle';
-      span.textContent = i%3===0 ? '✦' : '♥';
-      span.style.left = (x + (i-3)*24) + 'px';
-      span.style.top = (y + (i%2?15:-12)) + 'px';
-      span.style.animationDelay = (i*0.04) + 's';
+      span.innerHTML = window.LoveStickers.svg(burstArt[i%burstArt.length]);
+      span.style.cssText = `left:${x}px;top:${y}px;--w:${origin?30:34+Math.random()*34}px;--dx:${Math.cos(angle)*far}px;--dy:${Math.sin(angle)*far}px;--dr:${Math.random()*300-150}deg`;
       host.append(span);
-      particles.push(span);
-    }
-    setTimeout(() => particles.forEach(p => p.remove()),1400);
+      return span;
+    });
+    setTimeout(() => particles.forEach(p => p.remove()),1200);
   }
   window.addEventListener('lovebooth:celebrate', () => sparkle());
 
@@ -157,21 +157,25 @@
     const field = $('#memoryPhoto');
     if (field) field.focus({preventScroll:true});
   });
+  let loved = new Set();
+  try { loved = new Set(JSON.parse(safeStorage.get('lovebooth-hearts') || '[]')); } catch {}
   function decorateHearts() {
     $$('.memory-card').forEach(card => {
       if (card.querySelector('.memory-heart')) return;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'memory-heart';
-      button.textContent = '♡ Little heart';
+      const already = loved.has(card.dataset.id);
+      button.textContent = already ? '♥ Loved!' : '♡ Little heart';
       button.setAttribute('aria-label','Send a little heart animation (only on this device)');
-      button.setAttribute('aria-pressed','false');
+      button.setAttribute('aria-pressed',String(already));
       button.title = 'A playful local reaction; not shared with your space';
       button.addEventListener('click',() => {
         const on = button.getAttribute('aria-pressed') !== 'true';
         button.setAttribute('aria-pressed',String(on));
         button.textContent = on ? '♥ Loved!' : '♡ Little heart';
-        if (on) sparkle(button);
+        if (on) { loved.add(card.dataset.id); sparkle(button); } else loved.delete(card.dataset.id);
+        safeStorage.set('lovebooth-hearts',JSON.stringify([...loved].slice(-500)));
       });
       card.append(button);
     });
@@ -215,7 +219,7 @@
     {icon:'♡', title:'Welcome to LoveBooth!', body:'This is your private little world for photos, memories, play, letters and music. We’ll show you where everything lives.', page:'#home', target:'.hero-copy'},
     {icon:'📸', title:'Your very own Polaroids', body:'Tap either Polaroid to choose your picture. When you’re inside a private space, the photo is compressed and saved privately for your partner to see.', page:'#home', target:'.cover-polaroid[data-cover-slot="right"]'},
     {icon:'🔒', title:'First, make your private space', body:'Create a space with a strong shared password, or join using the eight-character ID and password from your partner. Only members can see the shared memories.', page:'#scrapbook', target:'#spaceGate', fallback:'#cloudPanel'},
-    {icon:'📷', title:'Switch on the photo booth', body:'Tap Turn camera on, allow browser access, then take four pictures. You can also upload photos, pick a frame, and download your finished strip.', page:'#studio', target:'#toggleCamera'},
+    {icon:'📷', title:'Switch on the photo booth', body:'Tap Turn camera on, allow browser access, then take four pictures (or upload them). When your strip prints, cover it in stickers before you save it.', page:'#studio', target:'#toggleCamera'},
     {icon:'🐉', title:'Two little games!', body:'Play Flappy Dragon or test how well you know each other. Members can create their own quiz questions.', page:'#arcade', target:'.dragon-card .game-card-header', fallback:'#arcade-heading'},
     {icon:'📖', title:'Your shared scrapbook', body:'Uploaded memories and saved photo strips appear in this private gallery. Your daily photobooth streak is tracked here too.', page:'#scrapbook', target:'#memoryGrid'},
     {icon:'✦', title:'Add your first memory', body:'Use + Add a memory, choose a photo and a title, and save it. Images are compressed before upload to help conserve shared storage.', page:'#scrapbook', target:'#jumpAddMemory'},
@@ -341,12 +345,16 @@
   window.addEventListener('hashchange',()=>{if(tourActive){setTimeout(queueTourPosition,50);}});
   // New visitors get time to explore before their optional guided introduction.
   // Never show it again after Skip/Close/Finish, and don't interrupt open dialogs.
+  /* Never cover someone who is typing, posing or mid-game. */
+  const isBusy = () => document.hidden || document.querySelector('dialog[open]') ||
+    /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName) ||
+    cameraStream || shotData.length > 0 || dragonState === 'playing' || quizIndex >= 0;
   function scheduleFirstVisitTour() {
     if(safeStorage.get(TOUR_SEEN_KEY) || tourActive || introTimer!==null)return;
     introTimer=setTimeout(()=>{
       introTimer=null;
-      if(safeStorage.get(TOUR_SEEN_KEY) || tourActive || document.hidden)return;
-      if(document.querySelector('dialog[open]'))return;
+      if(safeStorage.get(TOUR_SEEN_KEY) || tourActive)return;
+      if(isBusy()){scheduleFirstVisitTour();return;}
       startTour();
     },FIRST_VISIT_TOUR_DELAY_MS);
   }
@@ -354,4 +362,59 @@
   window.addEventListener('pagehide',()=>{
     if(introTimer!==null){clearTimeout(introTimer);introTimer=null;}
   });
+
+  /* Homepage stickers: drag them anywhere. Positions stay on this device. */
+  const board = $('#heroStickers');
+  const POSITIONS_KEY = 'lovebooth-hero-stickers';
+  // Phones stack the hero, so they get their own starting spots.
+  const homeStickers = [
+    {id:'bow',w:118,r:-10,wide:[.985,.62],tall:[.92,.77]},
+    {id:'sparkle',w:74,r:8,wide:[.535,.2],tall:[.07,.62]},
+    {id:'butterfly',w:104,r:12,wide:[.545,.5],tall:[.09,.82]},
+    {id:'cherry',w:92,r:-6,wide:[.74,.93],tall:[.93,.88]},
+    {id:'smile',w:80,r:-12,wide:[.44,.11],tall:[.9,.035]},
+    {id:'heart',w:66,r:14,wide:[.45,.86],tall:[.07,.06]}
+  ];
+  const tall = window.matchMedia('(max-width: 820px)');
+  let moved = {};
+  try { moved = JSON.parse(safeStorage.get(POSITIONS_KEY) || '{}') || {}; } catch {}
+  function drawHomeStickers() {
+    const layout = tall.matches ? 'tall' : 'wide';
+    board.replaceChildren();
+    homeStickers.forEach((sticker,index) => {
+      const key = layout + ':' + sticker.id;
+      const saved = moved[key];
+      const valid = Array.isArray(saved) && saved.length===2 && saved.every(n => n>=0 && n<=1);
+      const [x,y] = valid ? saved : sticker[layout];
+      const pos = {x,y};
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'sticker';
+      el.innerHTML = window.LoveStickers.svg(sticker.id);
+      el.setAttribute('aria-label',window.LoveStickers.names[sticker.id] + ' sticker. Drag it, or use the arrow keys to move it.');
+      el.style.setProperty('--full',sticker.w + 'px');
+      if (layout === 'wide') el.style.setProperty('--w',sticker.w + 'px');
+      el.style.setProperty('--r',sticker.r + 'deg');
+      el.style.setProperty('--n',index);
+      const place = () => { el.style.left = pos.x*100 + '%'; el.style.top = pos.y*100 + '%'; };
+      place();
+      window.LoveStickers.draggable(el,{ box:board, get:() => pos,
+        set:next => { Object.assign(pos,next); place(); },
+        onDrop:() => { moved[key] = [pos.x,pos.y]; safeStorage.set(POSITIONS_KEY,JSON.stringify(moved)); $('#resetStickers').hidden = false; }
+      });
+      board.append(el);
+    });
+    $('#resetStickers').hidden = !Object.keys(moved).some(key => key.startsWith(layout + ':'));
+  }
+  if (board) {
+    drawHomeStickers();
+    tall.addEventListener('change',drawHomeStickers);
+    $('#resetStickers').addEventListener('click',() => { moved = {}; safeStorage.set(POSITIONS_KEY,'{}'); drawHomeStickers(); });
+    let arrived = true;
+    try { arrived = sessionStorage.getItem('lovebooth-arrived') === 'yes'; sessionStorage.setItem('lovebooth-arrived','yes'); } catch {}
+    if (!arrived && !reducedMotion && !document.querySelector('.home-page').hidden) {
+      document.body.classList.add('is-arriving');
+      setTimeout(() => document.body.classList.remove('is-arriving'),1800);
+    }
+  }
 })();
